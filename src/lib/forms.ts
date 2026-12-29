@@ -56,7 +56,7 @@ export function errorMessage(status: number, data: Record<string, any>): string 
   if (status === 403 && data.error === 'captcha') return 'The spam check did not pass. Please complete it again and resend.';
   if (status === 403) return 'This form can only be sent from the uko website.';
   if (status === 429) return 'Too many attempts from your connection. Please wait an hour and try again.';
-  if (status === 0) return 'Could not reach the server. Check your connection and try again.';
+  if (status === 0) return 'Could not send right now. Please try again later.';
   return 'Something went wrong on our side. Please try again later.';
 }
 

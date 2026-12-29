@@ -67,16 +67,35 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(
 
 export const byId = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
 
+// Reads the file's first bytes, so a renamed file cannot pass as an image.
+export function sniffImage(b: Uint8Array): { mime: string; ext: string } | null {
+  const at = (i: number, ...v: number[]) => v.every((x, j) => b[i + j] === x);
+  if (at(0, 0xff, 0xd8, 0xff)) return { mime: 'image/jpeg', ext: 'jpg' };
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return { mime: 'image/png', ext: 'png' };
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return { mime: 'image/webp', ext: 'webp' };
+  return null;
+}
+
 // Uploads to images/{uid}/{uuid}.{ext}. The bucket enforces type and size too; this check only saves a round trip.
-const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export async function uploadImage(file: File): Promise<{ path?: string; error?: string }> {
-  const ext = TYPES[file.type];
-  if (!ext) return { error: 'Use a JPEG, PNG or WebP image.' };
+  const kind = sniffImage(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+  if (!TYPES.includes(file.type) || !kind) return { error: 'Use a JPEG, PNG or WebP image.' };
   if (file.size > 2 * 1024 * 1024) return { error: 'The image must be 2 MB or smaller.' };
   const { user } = await requireStaff();
-  const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await sb.storage.from('images').upload(path, file, { contentType: file.type, upsert: false });
+  const path = `${user.id}/${crypto.randomUUID()}.${kind.ext}`;
+  // Re-wrap so the multipart part carries the sniffed type, not the browser's guess.
+  const body = new Blob([file], { type: kind.mime });
+  const { error } = await sb.storage.from('images').upload(path, body, { contentType: kind.mime, upsert: false });
   return error ? { error: friendly(error) } : { path };
+}
+
+// Deletes an uploaded image the signed-in user owns. Failures (e.g. 403) are ignored: a leftover file is harmless.
+export async function removeOwnImage(path: string | null | undefined): Promise<void> {
+  if (!path) return;
+  const { user } = await requireStaff();
+  if (!path.startsWith(`${user.id}/`)) return;
+  try { await sb.storage.from('images').remove([path]); } catch { /* ignore */ }
 }
 
 // SiteStripe image URLs only (the CSP blocks any other image host anyway).

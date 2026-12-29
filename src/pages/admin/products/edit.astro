@@ -58,7 +58,7 @@ import ImageField from '../../../components/ImageField.astro';
     </div>
     <div class="span-2"><ImageField prefix="img" label="Product image" /></div>
     <div class="span-2 row-actions">
-      <button class="btn" type="submit">Save</button>
+      <button class="btn" type="submit" id="save" disabled>Save</button>
       <button class="btn btn-secondary" type="button" id="delete" hidden>Delete product</button>
     </div>
     <p id="status" class="notice span-2" role="status" aria-live="polite"></p>
@@ -71,6 +71,9 @@ import ImageField from '../../../components/ImageField.astro';
   import { imageField } from '../../../lib/image-field';
 
   const ASIN_RE = /^[A-Z0-9]{10}$/;
+  // Stop native submits before the data has loaded (Save is also disabled until then).
+  byId<HTMLFormElement>('product-form').addEventListener('submit', (e) => e.preventDefault());
+  const saveBtn = byId<HTMLButtonElement>('save');
   const { user, role } = await requireStaff();
   const isAdmin = role === 'admin';
   const status = byId('status');
@@ -98,12 +101,14 @@ import ImageField from '../../../components/ImageField.astro';
     }
   }
 
+  saveBtn.disabled = false;
   f.name.addEventListener('blur', () => { if (!f.slug.value) f.slug.value = slugify(f.name.value); });
   f.asin.addEventListener('input', () => { f.asin.value = f.asin.value.toUpperCase().replace(/\s/g, ''); });
   const lines = (t: string) => t.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 10);
 
   byId<HTMLFormElement>('product-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (saveBtn.disabled) return;
     if (!f.slug.value) f.slug.value = slugify(f.name.value);
     const rank = f.rank.value ? Number(f.rank.value) : null;
     const errs: [HTMLElement, string | null][] = [
@@ -132,6 +137,7 @@ import ImageField from '../../../components/ImageField.astro';
     if (res.error) return notice(status, false, friendly(res.error));
     id = res.data.id as string;
     history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+    await img.saved();
     byId('delete').hidden = false;
     notice(status, true, 'Saved.');
   });
@@ -140,6 +146,7 @@ import ImageField from '../../../components/ImageField.astro';
     if (!id || !confirm('Delete this product? It will also be removed from any posts.')) return;
     const err = writeError(await sb.from('products').delete().eq('id', id).select('id'));
     if (err) return notice(status, false, err);
+    await img.removeAll();
     location.replace('/admin/products');
   });
 </script>

@@ -1,6 +1,7 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-const markets = ['www.amazon.com', 'www.amazon.co.uk', 'www.amazon.ca', 'www.amazon.de', 'www.amazon.fr', 'www.amazon.it', 'www.amazon.es', 'www.amazon.com.au', 'www.amazon.in', 'www.amazon.co.jp'];
+// Must match the back end's allowlist on settings.marketplace_domain.
+const markets = ['com', 'co.uk', 'ca', 'de', 'fr', 'it', 'es', 'nl', 'se', 'pl', 'com.be', 'ie', 'co.jp', 'com.au', 'in', 'com.mx', 'com.br', 'sg', 'ae', 'sa', 'eg', 'com.tr'].map((t) => `www.amazon.${t}`);
 ---
 <Admin title="Settings">
   <form id="settings" class="card narrow" novalidate>

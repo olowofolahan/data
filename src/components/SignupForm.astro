@@ -60,7 +60,7 @@
       captcha?.reset();
       if (code === 200) {
         form.reset();
-        showNotice(status, true, 'Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it.');
+        showNotice(status, true, "Thanks, you're on the list. We'll email you to confirm your address once the newsletter starts.");
       } else {
         if (data.fields?.email) setFieldError(email, 'Enter a valid email address.');
         showNotice(status, false, errorMessage(code, data));

@@ -62,7 +62,7 @@ import ImageField from '../../../components/ImageField.astro';
     </fieldset>
 
     <div class="span-2 row-actions">
-      <button class="btn" type="submit">Save</button>
+      <button class="btn" type="submit" id="save" disabled>Save</button>
       <button class="btn btn-secondary" type="button" id="delete" hidden>Delete post</button>
     </div>
     <p id="status" class="notice span-2" role="status" aria-live="polite"></p>
@@ -74,6 +74,9 @@ import ImageField from '../../../components/ImageField.astro';
   import { setFieldError } from '../../../lib/forms';
   import { imageField } from '../../../lib/image-field';
 
+  // Stop native submits before the data has loaded (Save is also disabled until then).
+  byId<HTMLFormElement>('post-form').addEventListener('submit', (e) => e.preventDefault());
+  const saveBtn = byId<HTMLButtonElement>('save');
   const { user } = await requireStaff();
   const status = byId('status');
   let id = new URLSearchParams(location.search).get('id');
@@ -123,10 +126,12 @@ import ImageField from '../../../components/ImageField.astro';
     }
   }
 
+  saveBtn.disabled = false;
   f.title.addEventListener('blur', () => { if (!f.slug.value) f.slug.value = slugify(f.title.value); });
 
   byId<HTMLFormElement>('post-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (saveBtn.disabled) return;
     if (!f.slug.value) f.slug.value = slugify(f.title.value);
     const errs: [HTMLElement, string | null][] = [
       [f.title, f.title.value.trim() ? null : 'Add a title.'],
@@ -152,18 +157,19 @@ import ImageField from '../../../components/ImageField.astro';
       hero_image_url: img.url, hero_image_path: img.path, hero_image_alt: img.alt,
       seo_title: f.seoTitle.value.trim() || null, seo_description: f.seoDesc.value.trim() || null,
     };
-    const btn = (e.submitter as HTMLButtonElement) ?? null;
-    if (btn) btn.disabled = true;
+    const btn = saveBtn;
+    btn.disabled = true;
     const res = id
       ? await sb.from('posts').update(row).eq('id', id).select('id').single()
       : await sb.from('posts').insert({ ...row, author_id: user.id }).select('id').single();
-    if (res.error) { if (btn) btn.disabled = false; return notice(status, false, friendly(res.error)); }
+    if (res.error) { btn.disabled = false; return notice(status, false, friendly(res.error)); }
     id = res.data.id as string;
     history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+    await hero.saved();
     // shortcut: delete-then-insert is two calls, not one transaction; fine for one editor at a time.
     const del = await sb.from('post_products').delete().eq('post_id', id);
     const ins = del.error || !rows.length ? del : await sb.from('post_products').insert(rows.map((r) => ({ ...r, post_id: id })));
-    if (btn) btn.disabled = false;
+    btn.disabled = false;
     byId('delete').hidden = false;
     if (f.status.value === 'published' && !f.date.value) f.date.value = toLocal(publishedAt);
     notice(status, !ins.error, ins.error ? `Post saved, but the product list was not: ${friendly(ins.error)}` : 'Saved.');
@@ -173,6 +179,7 @@ import ImageField from '../../../components/ImageField.astro';
     if (!id || !confirm('Delete this post? This cannot be undone.')) return;
     const err = writeError(await sb.from('posts').delete().eq('id', id).select('id'));
     if (err) return notice(status, false, err);
+    await hero.removeAll();
     location.replace('/admin/posts');
   });
 </script>

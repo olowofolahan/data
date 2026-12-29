@@ -40,7 +40,7 @@ const ld = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
   <script type="application/ld+json" is:inline set:html={ld(article)} />
   {review && <script type="application/ld+json" is:inline set:html={ld(review)} />}
 
-  <article class:list={['post', { 'has-bar': main }]}>
+  <article class="post">
     <div class="wrap">
       <header class="page-head head">
         <p class="eyebrow">
@@ -131,7 +131,7 @@ const ld = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
   tbody th { font-family: var(--serif); font-weight: 500; }
   .sticky-bar { display: none; }
   @media (max-width: 599px) {
-    .has-bar { padding-bottom: 4.5rem; }
+    :global(body:has(.sticky-bar)) { padding-bottom: 4.5rem; }
     .sticky-bar {
       display: flex; align-items: center; justify-content: space-between; gap: .75rem;
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: .6rem 1rem;

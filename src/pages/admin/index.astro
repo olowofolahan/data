@@ -38,9 +38,11 @@ import Admin from '../../layouts/Admin.astro';
   }
 
   const status = byId('chart-status');
-  const { data, error } = await sb.rpc('click_stats', { p_days: 30 });
-  if (error) {
-    notice(status, false, role === 'admin' ? friendly(error) : 'Click counts are visible to admins only.');
+  const { data, error } = role === 'admin' ? await sb.rpc('click_stats', { p_days: 30 }) : { data: null, error: null };
+  if (role !== 'admin') {
+    notice(status, true, 'Click counts are visible to admins only.');
+  } else if (error) {
+    notice(status, false, friendly(error));
   } else {
     const rows = ((data ?? []) as { product_slug: string; product_name: string; clicks: number }[])
       .sort((a, b) => b.clicks - a.clicks)
