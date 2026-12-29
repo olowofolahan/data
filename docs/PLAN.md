@@ -148,7 +148,7 @@ The **user A and user B test** uses two author accounts. Author A must never rea
 | RLS on every exposed table | Turned on for all tables. Tests run as a signed-out visitor, author A, author B and admin, using made-up data. |
 | Only the publishable key in the browser | The secret key lives only in Supabase Edge Function secrets, which you enter yourself in the dashboard. A secret scanner (gitleaks) runs over the code and the full git history. |
 | Server-side input checks; SQL injection, XSS and forged requests | Schema validation in every function. Only parameterised queries. Markdown is cleaned on output. A strict content security policy. Staff actions send a bearer token rather than a cookie, so forged requests have nothing to borrow; public forms also check `Origin`. |
-| Server-side permissions; admin two-step sign-in | RLS requires `aal2` for staff. Admin pages check the session on the server, so hiding a button is never the only protection. |
+| Server-side permissions; admin two-step sign-in | RLS requires `aal2` for staff. Every read and write is checked by the database (RLS) on the server. The admin pages only redirect signed-out users for convenience, so hiding a button is never the protection. |
 | Rate limits and spam protection; upload limits | Supabase Auth limits plus Turnstile CAPTCHA on login. Per-IP limits on each form, stored as a hash. Bucket rules for file type and size. |
 | HTTPS and headers | Cloudflare forces HTTPS. A `_headers` file sets CSP, HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy and frame-ancestors 'none'. |
 | Payments | Not applicable: there is no checkout. |
