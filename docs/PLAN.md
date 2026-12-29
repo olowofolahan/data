@@ -8,7 +8,8 @@ Status: **waiting for your approval**
 - **Main visitor action:** click "Check price on Amazon". The second action is joining the email list.
 - **Marketplace:** amazon.com (US) by default. Tell me if it's another one, such as amazon.co.uk.
 - **Starting categories:** Women, Men, Shoes, Bags, Jewellery & Watches, Sunglasses & Hats.
-- **Site name, your name and bio, Associates tracking ID:** [NEEDED]. You'll enter the tracking ID yourself in the admin area.
+- **Site name:** uko.
+- **Your name and bio, Associates tracking ID:** [NEEDED]. You'll enter the tracking ID yourself in the admin area.
 - **Budget:** free only. That means $0 a month, with no paid domain unless you approve one later.
 
 ## 0b. Amazon Associates rules this plan follows
