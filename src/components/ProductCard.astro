@@ -1,35 +1,20 @@
 ---
 import type { PublicProduct } from '../lib/types';
 import { productImage } from '../lib/content';
+import AmazonButton from './AmazonButton.astro';
 
-interface Props { product: PublicProduct; postSlug?: string }
-const { product: p, postSlug } = Astro.props;
+interface Props { product: PublicProduct; postSlug?: string; categorySlug?: string; note?: string | null }
+const { product: p, postSlug, categorySlug, note } = Astro.props;
 ---
 <article class="product">
-  <img src={productImage(p)} alt={p.image_alt} width="600" height="600" loading="lazy" decoding="async" />
+  <img src={productImage(p, categorySlug)} alt={p.image_alt} width="600" height="600" loading="lazy" decoding="async" />
   <p class="brand">{p.brand}</p>
   <h3>{p.name}</h3>
+  {note && <p class="note">{note}</p>}
   <p class="verdict">{p.verdict}</p>
   {p.fit_note && <p class="fit"><span>Fit:</span> {p.fit_note}</p>}
-  <a
-    class="btn-amazon"
-    href={p.amazon_url}
-    rel="sponsored nofollow noopener"
-    target="_blank"
-    data-track-product={p.slug}
-    data-track-post={postSlug}
-  >Check price on Amazon<span class="visually-hidden"> for {p.name} (opens in a new tab)</span></a>
+  <AmazonButton url={p.amazon_url} productSlug={p.slug} productName={p.name} postSlug={postSlug} />
 </article>
-
-<script>
-  import { trackClick } from '../lib/track';
-  // Fire and forget: the link opens normally whatever happens here.
-  document.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-track-product]');
-    if (!a) return;
-    try { trackClick(a.dataset.trackProduct!, a.dataset.trackPost ?? null); } catch { /* never block */ }
-  });
-</script>
 
 <style>
   .product { display: flex; flex-direction: column; min-width: 0; }
@@ -37,9 +22,10 @@ const { product: p, postSlug } = Astro.props;
   .product:hover img { opacity: .92; }
   .brand { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 .25rem; }
   h3 { margin-bottom: .35rem; }
+  .note { font-size: .85rem; font-weight: 600; margin-bottom: .25rem; }
   .verdict { font-size: .95rem; margin-bottom: .5rem; }
   .fit { font-size: .85rem; color: var(--muted); margin-bottom: .75rem; }
   .fit span { font-weight: 600; color: var(--ink); }
-  .btn-amazon { margin-top: auto; }
-  @media (max-width: 599px) { h3 { font-size: 1rem; } .verdict { font-size: .875rem; } .btn-amazon { padding-inline: .5rem; font-size: .85rem; } }
+  .product :global(.btn-amazon) { margin-top: auto; }
+  @media (max-width: 599px) { h3 { font-size: 1rem; } .verdict { font-size: .875rem; } .product :global(.btn-amazon) { padding-inline: .5rem; font-size: .85rem; } }
 </style>

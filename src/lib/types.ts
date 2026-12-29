@@ -5,7 +5,7 @@ export interface PublicProduct {
   id: string; slug: string; name: string; brand: string; asin: string;
   image_url: string | null; image_path: string | null; image_alt: string;
   verdict: string; pros: string[]; cons: string[]; fit_note: string | null;
-  category_id: string; created_at: string; updated_at: string;
+  category_id: string; top_pick_rank: number | null; created_at: string; updated_at: string;
   amazon_url: string; // built in SQL by the public_products view; never built in the browser
 }
 

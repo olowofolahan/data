@@ -1,0 +1,8 @@
+---
+import PostPage from '../../components/PostPage.astro';
+import { getPost } from '../../lib/content';
+
+const data = await getPost('review', Astro.params.slug!);
+if (!data) return Astro.rewrite('/404');
+---
+<PostPage {...data} />

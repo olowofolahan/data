@@ -1,0 +1,121 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="Sign in" bare>
+  <div class="login card">
+    <form id="step-password" novalidate>
+      <div class="field">
+        <label for="l-email">Email</label>
+        <input id="l-email" type="email" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="l-password">Password</label>
+        <input id="l-password" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="turnstile-box" data-turnstile></div>
+      <button class="btn" type="submit">Continue</button>
+    </form>
+
+    <form id="step-enrol" hidden novalidate>
+      <p>Two-step sign-in is required. Scan this code with an authenticator app (for example 1Password, Google Authenticator or Authy), then enter the 6-digit code it shows.</p>
+      <img id="qr" alt="QR code for setting up your authenticator app" width="200" height="200" />
+      <p class="hint">Can't scan? Enter this key by hand: <code id="secret"></code></p>
+      <div class="field">
+        <label for="enrol-code">6-digit code</label>
+        <input id="enrol-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+      </div>
+      <button class="btn" type="submit">Turn on two-step sign-in</button>
+    </form>
+
+    <form id="step-code" hidden novalidate>
+      <p>Enter the 6-digit code from your authenticator app.</p>
+      <div class="field">
+        <label for="mfa-code">6-digit code</label>
+        <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+      </div>
+      <button class="btn" type="submit">Verify</button>
+    </form>
+
+    <p id="l-status" class="notice" role="status" aria-live="polite"></p>
+  </div>
+</Admin>
+
+<script>
+  import { sb, byId, notice } from '../../lib/admin';
+  import { mountTurnstile, type Captcha } from '../../lib/forms';
+
+  const status = byId('l-status');
+  const steps = ['step-password', 'step-enrol', 'step-code'].map((id) => byId<HTMLFormElement>(id));
+  const show = (id: string) => steps.forEach((f) => (f.hidden = f.id !== id));
+  const fail = (text: string) => notice(status, false, text);
+  const busy = (form: HTMLFormElement, on: boolean) => (form.querySelector('button')!.disabled = on);
+  let factorId = '';
+  let captcha: Captcha | undefined;
+
+  async function nextStep() {
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.currentLevel === 'aal2') return location.replace('/admin');
+    const { data: factors, error } = await sb.auth.mfa.listFactors();
+    if (error) return fail('Could not check two-step sign-in. Please try again.');
+    const verified = factors.totp[0];
+    if (verified) {
+      factorId = verified.id;
+      show('step-code');
+      return byId('mfa-code').focus();
+    }
+    // Clear half-finished enrolments so a fresh QR code can be made.
+    for (const f of factors.all.filter((f) => f.factor_type === 'totp' && f.status === 'unverified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const { data, error: enrolError } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: `uko ${Date.now()}` });
+    if (enrolError || !data) return fail('Could not start two-step setup. Please try again.');
+    factorId = data.id;
+    const qr = data.totp.qr_code;
+    // The QR code is an SVG data URL; shown only through <img>, which cannot run scripts.
+    if (qr.startsWith('data:image/svg+xml')) byId<HTMLImageElement>('qr').src = qr;
+    byId('secret').textContent = data.totp.secret;
+    show('step-enrol');
+    byId('enrol-code').focus();
+  }
+
+  async function verify(form: HTMLFormElement, input: HTMLInputElement) {
+    const code = input.value.trim();
+    if (!/^\d{6}$/.test(code)) { input.setAttribute('aria-invalid', 'true'); return fail('Enter the 6 digits from your app.'); }
+    busy(form, true);
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code });
+    busy(form, false);
+    if (error) { input.value = ''; return fail('That code did not work. Codes change every 30 seconds, so try the newest one.'); }
+    location.replace('/admin');
+  }
+
+  steps[0].addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = byId('l-email'), password = byId('l-password');
+    if (!email.value || !password.value) return fail('Enter your email and password.');
+    const captchaToken = captcha?.token();
+    if (!captchaToken) return fail('Please wait for the spam check to finish, then try again.');
+    busy(steps[0], true);
+    const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: password.value, options: { captchaToken } });
+    busy(steps[0], false);
+    captcha?.reset();
+    password.value = '';
+    if (error) {
+      const tooMany = error.status === 429 || /rate limit/i.test(error.message);
+      return fail(tooMany ? 'Too many attempts. Please wait a few minutes and try again.' : 'Email or password is not right, or the spam check failed. Please try again.');
+    }
+    status.className = 'notice'; status.textContent = '';
+    nextStep();
+  });
+  steps[1].addEventListener('submit', (e) => { e.preventDefault(); verify(steps[1], byId('enrol-code')); });
+  steps[2].addEventListener('submit', (e) => { e.preventDefault(); verify(steps[2], byId('mfa-code')); });
+
+  // Already signed in with a password? Go straight to the code step.
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) nextStep();
+    else mountTurnstile(steps[0].querySelector<HTMLElement>('[data-turnstile]')!).then((c) => (captcha = c)).catch(() => fail('The spam check could not load. Refresh the page to try again.'));
+  });
+</script>
+
+<style>
+  .login { max-width: 26rem; }
+  #qr { background: #fff; margin: 1rem 0; }
+  code { word-break: break-all; }
+</style>

@@ -1,0 +1,48 @@
+---
+// Shared page for links in emails: reads ?token= and posts it only when the visitor presses the button,
+// so email link scanners that open URLs cannot confirm or unsubscribe on someone's behalf.
+import Base from '../layouts/Base.astro';
+interface Props { fn: 'confirm-subscription' | 'unsubscribe'; title: string; intro: string; button: string; success: string }
+const { fn, title, intro, button, success } = Astro.props;
+---
+<Base title={title} description={intro} noindex>
+  <div class="wrap page-head narrow">
+    <h1>{title}</h1>
+    <p class="lede">{intro}</p>
+    <form id="token-form" data-fn={fn} data-success={success}>
+      <button class="btn" type="submit">{button}</button>
+    </form>
+    <p id="token-status" class="notice" role="status" aria-live="polite"></p>
+    <p><a href="/">Back to the home page</a></p>
+  </div>
+</Base>
+
+<script>
+  import { callFunction, errorMessage, showNotice } from '../lib/forms';
+
+  const form = document.querySelector<HTMLFormElement>('#token-form')!;
+  const status = document.querySelector<HTMLElement>('#token-status')!;
+  const token = new URLSearchParams(location.search).get('token') ?? '';
+  const button = form.querySelector('button')!;
+  if (!/^[A-Za-z0-9._~-]{8,512}$/.test(token)) {
+    button.disabled = true;
+    showNotice(status, false, 'This link is missing its code. Open the link from your email again, or copy all of it.');
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    const { status: code, data } = await callFunction(form.dataset.fn!, { token });
+    if (code === 200) {
+      form.hidden = true;
+      showNotice(status, true, form.dataset.success!);
+    } else {
+      button.disabled = false;
+      showNotice(status, false, errorMessage(code, data));
+    }
+  });
+</script>
+
+<style>
+  .narrow { max-width: 40rem; padding-bottom: 4rem; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+</style>

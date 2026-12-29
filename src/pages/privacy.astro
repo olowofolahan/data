@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Privacy notice" description="What personal information uko collects, why, how long it is kept and your rights.">
+  <div class="wrap">
+    <p class="draft" role="note"><strong>Draft: needs review by a qualified professional before launch.</strong> This text is a starting point, not legal advice.</p>
+    <header class="page-head">
+      <h1>Privacy notice</h1>
+      <p class="lede">uko collects as little as it can. This page says what that is, why, and what you can ask for.</p>
+    </header>
+    <div class="prose">
+      <h2>Who is responsible</h2>
+      <p>The site is run by <span class="needed">[NEEDED] owner's legal name</span>, <span class="needed">[NEEDED] postal address</span>. You can reach them through the <a href="/contact">contact form</a>.</p>
+
+      <h2>What uko collects and why</h2>
+      <table>
+        <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">How long</th></tr></thead>
+        <tbody>
+          <tr><td>Contact form: your name, email address and message</td><td>To read and answer your message</td><td><span class="needed">[NEEDED] retention period</span></td></tr>
+          <tr><td>Email list: your email address, the time you gave consent and the time you confirmed</td><td>To send new reviews and guides you asked for, and to show that you agreed</td><td>Until you unsubscribe, then <span class="needed">[NEEDED] period</span></td></tr>
+          <tr><td>Clicks on Amazon buttons: the product, the page and the time</td><td>To see which products readers look at. No personal data is stored with a click</td><td><span class="needed">[NEEDED] retention period</span></td></tr>
+          <tr><td>A one-way hash of your IP address when you send a form</td><td>To limit repeated sending and spam. The hash cannot easily be turned back into your address</td><td>Short rate-limit windows, <span class="needed">[NEEDED] exact period</span></td></tr>
+        </tbody>
+      </table>
+      <p>The legal basis is your consent for the email list, and legitimate interest for answering messages, counting clicks and stopping spam. <span class="needed">[NEEDED] professional to confirm legal bases</span></p>
+      <p>uko does not set advertising or tracking cookies and does not sell personal information.</p>
+
+      <h2>Services that process data for uko</h2>
+      <ul>
+        <li><strong>Supabase</strong> stores the database: messages, subscribers and click counts.</li>
+        <li><strong>Cloudflare</strong> hosts the website and runs Turnstile, the spam check on forms. Cloudflare sees your IP address when you load a page.</li>
+        <li><strong>Resend</strong> sends the confirmation and newsletter emails, if the email list is switched on.</li>
+        <li><strong>Amazon</strong> receives you when you follow a link to amazon.com. From then on Amazon's own privacy notice applies, and Amazon may set its own cookies.</li>
+      </ul>
+      <p><span class="needed">[NEEDED] where each service stores data, and the transfer safeguards that apply</span></p>
+
+      <h2>Your rights</h2>
+      <p>Depending on where you live, you can ask to see the personal information uko holds about you, to correct it, to delete it, or to stop it being used. You can unsubscribe from the email list at any time with the link in every email.</p>
+      <p>To make a request, use the <a href="/contact">contact form</a>. You can also complain to your local data protection authority.</p>
+
+      <h2>Changes</h2>
+      <p>If this notice changes, the new version will be posted here with a new date.</p>
+      <p>Last updated: <span class="needed">[NEEDED] date</span></p>
+    </div>
+  </div>
+</Base>
+<style>
+  .draft { margin: 1.5rem 0 0; padding: .9rem 1rem; background: #fff3c4; color: #5c4400; border: 1px solid #a07b00; border-radius: var(--radius); }
+  .prose { padding-bottom: 3rem; }
+  .prose table { min-width: 0; }
+  @media (max-width: 599px) { .prose table { font-size: .85rem; } .prose th, .prose td { padding: .4rem .3rem; } }
+</style>

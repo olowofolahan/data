@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from './PostCard.astro';
+import { getCategories, listPosts } from '../lib/content';
+
+interface Props { type: 'review' | 'guide' }
+const { type } = Astro.props;
+const base = type === 'review' ? '/reviews' : '/guides';
+const label = type === 'review' ? 'Reviews' : 'Guides';
+
+const categories = await getCategories();
+const active = categories.find((c) => c.slug === Astro.url.searchParams.get('category'));
+const posts = await listPosts({ type, categoryId: active?.id });
+const categoryOf = (id: string) => categories.find((c) => c.id === id);
+const lede = type === 'review'
+  ? 'One product at a time: how it fits, what it is made of and who it suits.'
+  : 'Shortlists for one need, such as a bag for the commute, with the options side by side.';
+---
+<Base title={active ? `${label}: ${active.name}` : label} description={`${label} of clothing and accessories on uko. ${lede}`}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{label}{active && <span class="muted">: {active.name}</span>}</h1>
+      <p class="lede">{lede}</p>
+    </header>
+    <nav aria-label={`Filter ${label.toLowerCase()} by category`}>
+      <ul class="chips">
+        <li><a href={base} aria-current={!active ? 'page' : undefined}>All</a></li>
+        {categories.map((c) => (
+          <li><a href={`${base}?category=${c.slug}`} aria-current={active?.id === c.id ? 'page' : undefined}>{c.name}</a></li>
+        ))}
+      </ul>
+    </nav>
+    {posts.length ? (
+      <div class="grid grid-3 grid-posts list">
+        {posts.map((p) => <PostCard post={p} category={categoryOf(p.category_id)} />)}
+      </div>
+    ) : (
+      <p class="empty">Nothing here yet. New {label.toLowerCase()} are on the way.</p>
+    )}
+  </div>
+</Base>
+
+<style>
+  .list { padding-bottom: 3rem; }
+</style>

@@ -1,0 +1,13 @@
+---
+// The one way an Amazon link is rendered: href comes from the public_products view only.
+interface Props { url: string; productSlug: string; productName: string; postSlug?: string; class?: string }
+const { url, productSlug, productName, postSlug, class: cls } = Astro.props;
+---
+<a
+  class:list={['btn-amazon', cls]}
+  href={url}
+  rel="sponsored nofollow noopener"
+  target="_blank"
+  data-track-product={productSlug}
+  data-track-post={postSlug}
+>Check price on Amazon<span class="visually-hidden"> for {productName} (opens in a new tab)</span></a>

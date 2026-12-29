@@ -47,6 +47,15 @@ const fullTitle = title === 'uko' ? title : `${title} | uko`;
   </body>
 </html>
 
+<script>
+  import { trackClick } from '../lib/track';
+  // Fire and forget: the link opens normally whatever happens here.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-track-product]');
+    if (a) trackClick(a.dataset.trackProduct!, a.dataset.trackPost ?? null);
+  });
+</script>
+
 <style>
   .sample-banner { margin: 0; padding: .4rem 1rem; background: #2b2622; color: #f8f4ee; font-size: .8rem; text-align: center; }
   main:focus { outline: none; }

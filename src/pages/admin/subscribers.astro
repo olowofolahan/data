@@ -1,0 +1,37 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="Subscribers">
+  <div class="toolbar">
+    <button type="button" class="btn" id="export">Download CSV</button>
+    <span class="muted" id="count"></span>
+  </div>
+  <p id="status" class="notice" role="status" aria-live="polite"></p>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Consent given</th><th scope="col">Confirmed</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</Admin>
+
+<script>
+  import { sb, requireStaff, h, friendly, notice, byId, fmtDate } from '../../lib/admin';
+  import { toCsv } from '../../lib/csv';
+
+  await requireStaff();
+  const { data, error } = await sb.from('subscribers').select('email,status,consent_at,confirmed_at,created_at').order('created_at', { ascending: false });
+  if (error) notice(byId('status'), false, friendly(error));
+  const subs = data ?? [];
+  byId('count').textContent = `${subs.length} total, ${subs.filter((s) => s.status === 'confirmed').length} confirmed`;
+  byId('rows').replaceChildren(...subs.map((s) => h('tr', {},
+    h('td', {}, s.email), h('td', {}, h('span', { className: `pill ${s.status}` }, s.status)),
+    h('td', {}, fmtDate(s.consent_at)), h('td', {}, fmtDate(s.confirmed_at)))));
+
+  byId('export').addEventListener('click', () => {
+    const csv = toCsv([['email', 'status', 'consent_at', 'confirmed_at', 'created_at'], ...subs.map((s) => [s.email, s.status, s.consent_at, s.confirmed_at, s.created_at])]);
+    const a = h('a', { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), download: `uko-subscribers-${new Date().toISOString().slice(0, 10)}.csv` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+</script>

@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCategory, listPosts } from '../../lib/content';
+
+const category = await getCategory(Astro.params.slug!);
+if (!category) return Astro.rewrite('/404');
+const posts = await listPosts({ categoryId: category.id });
+const reviews = posts.filter((p) => p.type === 'review');
+const guides = posts.filter((p) => p.type === 'guide');
+---
+<Base title={category.name} description={`Reviews and buying guides for ${category.name.toLowerCase()} on uko.`}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Category</p>
+      <h1>{category.name}</h1>
+    </header>
+    {posts.length === 0 && <p class="empty">Nothing in this category yet.</p>}
+    {reviews.length > 0 && (
+      <section class="block" aria-labelledby="r-title">
+        <h2 id="r-title">Reviews</h2>
+        <div class="grid grid-3 grid-posts">{reviews.map((p) => <PostCard post={p} category={category} />)}</div>
+      </section>
+    )}
+    {guides.length > 0 && (
+      <section class="block" aria-labelledby="g-title">
+        <h2 id="g-title">Guides</h2>
+        <div class="grid grid-3 grid-posts">{guides.map((p) => <PostCard post={p} category={category} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .block { padding-bottom: 3rem; }
+</style>

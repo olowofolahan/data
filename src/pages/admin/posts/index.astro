@@ -1,0 +1,49 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+---
+<Admin title="Posts">
+  <div class="toolbar">
+    <a class="btn" href="/admin/posts/edit">New post</a>
+    <label for="filter">Show</label>
+    <select id="filter" class="input auto">
+      <option value="">All</option><option value="draft">Drafts</option><option value="published">Published</option>
+    </select>
+  </div>
+  <p id="status" class="notice" role="status"></p>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col">Actions</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</Admin>
+
+<script>
+  import { sb, requireStaff, h, friendly, notice, fmtDate, byId } from '../../../lib/admin';
+
+  const { user, role } = await requireStaff();
+  const status = byId('status');
+  const rows = byId('rows');
+  const filter = byId<HTMLSelectElement>('filter');
+
+  async function load() {
+    let q = sb.from('posts').select('id,slug,type,title,status,updated_at,author_id').order('updated_at', { ascending: false });
+    if (filter.value) q = q.eq('status', filter.value);
+    const { data, error } = await q;
+    if (error) return notice(status, false, friendly(error));
+    rows.replaceChildren(...(data ?? []).map((p) => {
+      const mine = role === 'admin' || p.author_id === user.id;
+      const view = p.status === 'published' ? h('a', { href: `/${p.type === 'review' ? 'reviews' : 'guides'}/${encodeURIComponent(p.slug)}` }, 'View') : null;
+      return h('tr', {},
+        h('th', { scope: 'row' }, mine ? h('a', { href: `/admin/posts/edit?id=${encodeURIComponent(p.id)}` }, p.title) : p.title),
+        h('td', {}, p.type),
+        h('td', {}, h('span', { className: `pill ${p.status}` }, p.status)),
+        h('td', {}, fmtDate(p.updated_at)),
+        h('td', {}, h('span', { className: 'row-actions' }, mine && h('a', { href: `/admin/posts/edit?id=${encodeURIComponent(p.id)}` }, 'Edit'), view)));
+    }));
+    if (!data?.length) rows.append(h('tr', {}, h('td', { colSpan: 5 }, 'No posts yet.')));
+  }
+  filter.addEventListener('change', load);
+  load();
+</script>
+<style>.auto { width: auto; }</style>

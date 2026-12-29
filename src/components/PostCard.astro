@@ -1,8 +1,8 @@
 ---
-import type { Category, Post } from '../lib/types';
-import { postImage } from '../lib/content';
+import type { Category } from '../lib/types';
+import { postImage, type PostSummary } from '../lib/content';
 
-interface Props { post: Post; category?: Category }
+interface Props { post: PostSummary; category?: Category }
 const { post, category } = Astro.props;
 const href = `/${post.type === 'review' ? 'reviews' : 'guides'}/${post.slug}`;
 const date = post.published_at
@@ -11,7 +11,7 @@ const date = post.published_at
 ---
 <article class="post">
   <a class="img-link" href={href} tabindex="-1" aria-hidden="true">
-    <img src={postImage(post)} alt="" width="600" height="600" loading="lazy" decoding="async" />
+    <img src={postImage(post, category?.slug)} alt="" width="600" height="600" loading="lazy" decoding="async" />
   </a>
   <p class="meta">
     {category && <span>{category.name}</span>}

@@ -3,10 +3,10 @@ import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import PostCard from '../components/PostCard.astro';
 import SignupForm from '../components/SignupForm.astro';
-import { getCategories, getFeaturedGuides, getLatestReviews, getTopPicks } from '../lib/content';
+import { categoryImage, getCategories, getFeaturedGuides, getLatestReviews, getTopPicks } from '../lib/content';
 
 const [categories, picks, reviews, guides] = await Promise.all([
-  getCategories(), getTopPicks(4), getLatestReviews(3), getFeaturedGuides(3),
+  getCategories(), getTopPicks(8), getLatestReviews(3), getFeaturedGuides(3),
 ]);
 const categoryOf = (id: string) => categories.find((c) => c.id === id);
 ---
@@ -42,7 +42,7 @@ const categoryOf = (id: string) => categories.find((c) => c.id === id);
         <h2 id="picks-title">Top picks</h2>
       </div>
       <div class="grid grid-4">
-        {picks.map((p) => <ProductCard product={p} />)}
+        {picks.map((p) => <ProductCard product={p} categorySlug={categoryOf(p.category_id)?.slug} />)}
       </div>
     </div>
   </section>
@@ -80,7 +80,7 @@ const categoryOf = (id: string) => categories.find((c) => c.id === id);
         {categories.map((c) => (
           <li>
             <a class="tile" href={`/category/${c.slug}`}>
-              <img src={`/img/ph-${c.slug}.svg`} alt="" width="600" height="600" loading="lazy" decoding="async" />
+              <img src={categoryImage(c.slug)} alt="" width="600" height="600" loading="lazy" decoding="async" />
               <span>{c.name}</span>
             </a>
           </li>

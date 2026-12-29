@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Contact" description="Send a message to uko about a review, a mistake or a product suggestion.">
+  <div class="wrap narrow">
+    <header class="page-head">
+      <h1>Contact</h1>
+      <p class="lede">Questions about a review, a correction, or something you would like reviewed. Messages are read by the site owner.</p>
+    </header>
+    <form id="contact-form" method="post" action="/contact" novalidate>
+      <div class="field">
+        <label for="c-name">Your name</label>
+        <input id="c-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="c-name-error" />
+        <p id="c-name-error" class="error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="c-email">Email address</label>
+        <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="c-email-error" />
+        <p id="c-email-error" class="error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="c-message">Message</label>
+        <textarea id="c-message" name="message" required minlength="10" maxlength="5000" aria-describedby="c-message-hint c-message-error"></textarea>
+        <p id="c-message-hint" class="hint">Between 10 and 5,000 characters.</p>
+        <p id="c-message-error" class="error" hidden></p>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="c-website">Leave this empty</label>
+        <input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p class="hint small">Your name, email and message are stored so the owner can reply. See the <a href="/privacy">privacy notice</a>.</p>
+      <div class="turnstile-box" data-turnstile></div>
+      <button class="btn" type="submit">Send message</button>
+      <p id="c-status" class="notice" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import { callFunction, errorMessage, mountTurnstile, setFieldError, showNotice, type Captcha } from '../lib/forms';
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const $ = (id: string) => form.querySelector<HTMLInputElement>(`#${id}`)!;
+  const name = $('c-name'), email = $('c-email'), message = $('c-message'), website = $('c-website');
+  const status = form.querySelector<HTMLElement>('#c-status')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  let captcha: Captcha | undefined;
+  mountTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')!)
+    .then((c) => (captcha = c))
+    .catch(() => showNotice(status, false, 'The spam check could not load. Please refresh the page to send a message.'));
+
+  const checks: [HTMLInputElement, () => string | null, string][] = [
+    [name, () => (name.value.trim().length >= 1 && name.value.trim().length <= 100 ? null : 'Enter your name (up to 100 characters).'), 'name'],
+    [email, () => (email.checkValidity() && email.value ? null : 'Enter a valid email address.'), 'email'],
+    [message, () => { const n = message.value.trim().length; return n >= 10 && n <= 5000 ? null : 'Write between 10 and 5,000 characters.'; }, 'message'],
+  ];
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let first: HTMLInputElement | undefined;
+    for (const [input, check] of checks) {
+      const err = check();
+      setFieldError(input, err);
+      if (err) first ??= input;
+    }
+    if (first) return first.focus();
+    const turnstileToken = captcha?.token();
+    if (!turnstileToken) return showNotice(status, false, 'Please wait for the spam check to finish, then try again.');
+
+    button.disabled = true;
+    const { status: code, data } = await callFunction('contact', {
+      name: name.value.trim(), email: email.value.trim(), message: message.value.trim(), turnstileToken, website: website.value,
+    });
+    button.disabled = false;
+    captcha?.reset();
+    if (code === 200) {
+      form.reset();
+      showNotice(status, true, 'Thanks, your message has been sent.');
+      return;
+    }
+    // Server-side field errors from the contact function.
+    for (const [input, , key] of checks) if (data.fields?.[key]) setFieldError(input, 'Please check this field.');
+    showNotice(status, false, errorMessage(code, data));
+  });
+</script>
+
+<style>
+  .narrow { max-width: 40rem; }
+  form { padding-bottom: 3rem; }
+  .small { font-size: .875rem; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+</style>

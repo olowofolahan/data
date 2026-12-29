@@ -12,10 +12,14 @@
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.1",
     "@fontsource-variable/fraunces": "^6.0.2",
-    "astro": "^7.5.4"
+    "@supabase/supabase-js": "^2.121.0",
+    "astro": "^7.5.4",
+    "marked": "^18.4.5",
+    "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/sanitize-html": "^2.16.2",
     "typescript": "^5.9.3"
   },
   "overrides": {

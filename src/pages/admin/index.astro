@@ -1,0 +1,83 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="Dashboard">
+  <div class="stats">
+    <a class="card stat" href="/admin/messages"><span class="num" id="n-messages">-</span><span>unhandled messages</span></a>
+    <a class="card stat" href="/admin/subscribers"><span class="num" id="n-subs">-</span><span>new subscribers, last 30 days</span></a>
+  </div>
+
+  <section class="card chart" aria-labelledby="chart-title">
+    <h2 id="chart-title">Amazon button presses by product, last 30 days</h2>
+    <p class="hint muted">Each bar is one product. Only counts are stored: no visitor details.</p>
+    <p id="chart-status" class="notice" role="status"></p>
+    <table class="bars" id="chart" hidden>
+      <thead><tr><th scope="col">Product</th><th scope="col"><span class="visually-hidden">Bar</span></th><th scope="col" class="num-col">Presses</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <p><a class="btn" href="/admin/posts/edit">New post</a> <a class="btn btn-secondary" href="/admin/products/edit">New product</a></p>
+</Admin>
+
+<script>
+  import { sb, requireStaff, h, friendly, notice, byId } from '../../lib/admin';
+
+  const { role } = await requireStaff();
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+
+  if (role === 'admin') {
+    const [m, s] = await Promise.all([
+      sb.from('messages').select('id', { count: 'exact', head: true }).eq('handled', false),
+      sb.from('subscribers').select('id', { count: 'exact', head: true }).gte('created_at', since),
+    ]);
+    byId('n-messages').textContent = m.error ? '?' : String(m.count ?? 0);
+    byId('n-subs').textContent = s.error ? '?' : String(s.count ?? 0);
+  } else {
+    document.querySelectorAll<HTMLElement>('.stat').forEach((n) => (n.hidden = true));
+  }
+
+  const status = byId('chart-status');
+  const { data, error } = await sb.rpc('click_stats', { p_days: 30 });
+  if (error) {
+    notice(status, false, role === 'admin' ? friendly(error) : 'Click counts are visible to admins only.');
+  } else {
+    const rows = ((data ?? []) as { product_slug: string; product_name: string; clicks: number }[])
+      .sort((a, b) => b.clicks - a.clicks)
+      .slice(0, 15);
+    if (!rows.length) notice(status, true, 'No presses recorded in the last 30 days.');
+    const max = Math.max(1, ...rows.map((r) => r.clicks));
+    const fmt = new Intl.NumberFormat('en-GB');
+    const tbody = byId('chart').querySelector('tbody')!;
+    for (const r of rows) {
+      const bar = h('span', { className: 'chart-bar' });
+      bar.style.width = `${(r.clicks / max) * 100}%`; // CSSOM, allowed by the CSP (no inline style attribute)
+      tbody.append(h('tr', { title: `${r.product_name}: ${fmt.format(r.clicks)} presses` },
+        h('th', { scope: 'row' }, r.product_name),
+        h('td', { className: 'bar-cell', 'aria-hidden': 'true' }, bar),
+        h('td', { className: 'num-col' }, fmt.format(r.clicks))));
+    }
+    byId('chart').hidden = rows.length === 0;
+  }
+</script>
+
+<style is:global>
+  /* Rows are built in the browser, so these rules are global (scoped styles would not reach them). */
+  .stats { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin-bottom: 1.5rem; }
+  .stat { display: grid; gap: .25rem; text-decoration: none; }
+  .stat:hover { border-color: var(--ink); }
+  .stat .num { font: 600 2.4rem/1 var(--sans); }
+  .chart { margin-bottom: 1.5rem; }
+  .chart h2 { font-size: 1.25rem; }
+  .bars { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
+  .bars th, .bars td { padding: .35rem .5rem .35rem 0; text-align: left; font-weight: 400; }
+  .bars thead th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .bars th:first-child { width: 38%; overflow-wrap: anywhere; }
+  .bars th:nth-child(2) { width: auto; }
+  .bars th:last-child { width: 5rem; }
+  .bars .bar-cell { border-left: 1px solid #d6ccbf; padding-left: 0; }
+  /* One series, one hue: 18px bar, square at the baseline, 4px round at the data end. */
+  .chart-bar { display: block; height: 18px; min-width: 2px; background: #3d5a80; border-radius: 0 4px 4px 0; }
+  .bars .num-col { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bars tbody tr:hover th, .bars tbody tr:hover .num-col { font-weight: 600; }
+</style>

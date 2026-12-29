@@ -1,6 +1,3 @@
----
-const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA';
----
 <section class="signup section" aria-labelledby="signup-title">
   <div class="wrap inner">
     <div>
@@ -8,9 +5,11 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
       <p class="muted">One short email when new reviews and guides go up. Links in the email point to this site, and you can unsubscribe in one click.</p>
     </div>
     <form id="signup-form" method="post" action="/" novalidate>
-      <label for="signup-email">Email address</label>
-      <input id="signup-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="signup-email-error" />
-      <p id="signup-email-error" class="error" hidden>Enter a valid email address.</p>
+      <div class="field">
+        <label for="signup-email">Email address</label>
+        <input id="signup-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="signup-email-error" />
+        <p id="signup-email-error" class="error" hidden></p>
+      </div>
 
       <div class="hp" aria-hidden="true">
         <label for="signup-website">Leave this empty</label>
@@ -21,36 +20,51 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
         <input id="signup-consent" name="consent" type="checkbox" required aria-describedby="signup-consent-error" />
         <label for="signup-consent">I agree to receive emails from uko. See the <a href="/privacy">privacy notice</a>.</label>
       </div>
-      <p id="signup-consent-error" class="error" hidden>Please tick the box to agree.</p>
+      <p id="signup-consent-error" class="error" hidden></p>
 
-      <!-- Turnstile widget mounts here once the list is live (script from challenges.cloudflare.com). -->
-      <div class="cf-turnstile" data-sitekey={siteKey}></div>
-
+      <div class="turnstile-box" data-turnstile></div>
       <button class="btn" type="submit">Sign up</button>
-      <p id="signup-status" class="status" role="status" aria-live="polite"></p>
+      <p id="signup-status" class="notice" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
 
 <script>
-  // shortcut: no network call yet; wire to the `subscribe` Edge Function (docs/CONTRACT.md) in stage 3.
+  import { callFunction, errorMessage, mountTurnstile, setFieldError, showNotice, type Captcha } from '../lib/forms';
+
   const form = document.querySelector<HTMLFormElement>('#signup-form');
   if (form) {
     const email = form.querySelector<HTMLInputElement>('#signup-email')!;
     const consent = form.querySelector<HTMLInputElement>('#signup-consent')!;
+    const website = form.querySelector<HTMLInputElement>('#signup-website')!;
     const status = form.querySelector<HTMLElement>('#signup-status')!;
-    const show = (input: HTMLInputElement, ok: boolean) => {
-      input.setAttribute('aria-invalid', String(!ok));
-      document.getElementById(input.getAttribute('aria-describedby')!)!.hidden = ok;
-    };
-    form.addEventListener('submit', (e) => {
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    let captcha: Captcha | undefined;
+    mountTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')!)
+      .then((c) => (captcha = c))
+      .catch(() => showNotice(status, false, 'The spam check could not load. Please refresh the page to sign up.'));
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const emailOk = email.checkValidity();
-      show(email, emailOk);
-      show(consent, consent.checked);
+      setFieldError(email, emailOk ? null : 'Enter a valid email address.');
+      setFieldError(consent, consent.checked ? null : 'Please tick the box to agree.');
       if (!emailOk) return email.focus();
       if (!consent.checked) return consent.focus();
-      status.textContent = 'Thanks. The list opens soon, so nothing has been sent or saved yet.';
+      const turnstileToken = captcha?.token();
+      if (!turnstileToken) return showNotice(status, false, 'Please wait for the spam check to finish, then try again.');
+
+      button.disabled = true;
+      const { status: code, data } = await callFunction('subscribe', { email: email.value.trim(), consent: true, turnstileToken, website: website.value });
+      button.disabled = false;
+      captcha?.reset();
+      if (code === 200) {
+        form.reset();
+        showNotice(status, true, 'Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it.');
+      } else {
+        if (data.fields?.email) setFieldError(email, 'Enter a valid email address.');
+        showNotice(status, false, errorMessage(code, data));
+      }
     });
   }
 </script>
@@ -59,18 +73,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x0000000000000000
   .signup { background: var(--surface); }
   .inner { display: grid; gap: 1.5rem; }
   @media (min-width: 900px) { .inner { grid-template-columns: 1fr 1fr; align-items: start; } }
-  form { display: grid; gap: .5rem; max-width: 32rem; }
-  label { font-weight: 600; font-size: .95rem; }
-  input[type='email'] {
-    font: inherit; padding: .7rem .8rem; border: 1px solid #8a8076; border-radius: var(--radius); background: #fff; color: var(--ink); width: 100%;
-  }
-  input[aria-invalid='true'] { border-color: #a1261b; }
-  .check { display: flex; gap: .6rem; align-items: flex-start; margin-top: .5rem; }
+  form { max-width: 32rem; }
+  .check { display: flex; gap: .6rem; align-items: flex-start; }
   .check input { width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; flex: none; accent-color: var(--ink); }
-  .check label { font-weight: 400; }
-  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-  .error { color: #a1261b; font-size: .875rem; margin: 0; }
-  .btn { justify-self: start; margin-top: .5rem; }
-  .status { margin: .25rem 0 0; font-weight: 600; }
-  .status:empty { display: none; }
+  .btn:disabled { opacity: .6; cursor: wait; }
 </style>

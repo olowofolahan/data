@@ -1,0 +1,41 @@
+---
+import Admin from '../../layouts/Admin.astro';
+const markets = ['www.amazon.com', 'www.amazon.co.uk', 'www.amazon.ca', 'www.amazon.de', 'www.amazon.fr', 'www.amazon.it', 'www.amazon.es', 'www.amazon.com.au', 'www.amazon.in', 'www.amazon.co.jp'];
+---
+<Admin title="Settings">
+  <form id="settings" class="card narrow" novalidate>
+    <div class="field">
+      <label for="s-tag">Amazon Associates tracking ID</label>
+      <input id="s-tag" maxlength="40" spellcheck="false" aria-describedby="s-tag-hint s-tag-error" />
+      <p id="s-tag-hint" class="hint">Shown in your Associates account, for example yourname-20. It is added to every Amazon link.</p>
+      <p id="s-tag-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="s-market">Amazon store</label>
+      <select id="s-market">{markets.map((m) => <option value={m}>{m}</option>)}</select>
+    </div>
+    <button class="btn" type="submit">Save settings</button>
+    <p id="status" class="notice" role="status" aria-live="polite"></p>
+  </form>
+</Admin>
+
+<script>
+  import { sb, requireStaff, friendly, notice, byId, writeError } from '../../lib/admin';
+  import { setFieldError } from '../../lib/forms';
+
+  await requireStaff();
+  const status = byId('status'), tag = byId('s-tag'), market = byId<HTMLSelectElement>('s-market');
+  const { data, error } = await sb.from('settings').select('amazon_tag,marketplace_domain').eq('id', 1).maybeSingle();
+  if (error) notice(status, false, friendly(error));
+  if (data) { tag.value = data.amazon_tag ?? ''; market.value = data.marketplace_domain ?? 'www.amazon.com'; }
+
+  byId<HTMLFormElement>('settings').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ok = /^[a-z0-9][a-z0-9-]{1,38}$/i.test(tag.value.trim());
+    setFieldError(tag, ok ? null : 'Use letters, numbers and hyphens only, as shown in your Associates account.');
+    if (!ok) return tag.focus();
+    const err = writeError(await sb.from('settings').update({ amazon_tag: tag.value.trim(), marketplace_domain: market.value }).eq('id', 1).select('id'));
+    notice(status, !err, err ?? 'Saved. Amazon links now use this tracking ID.');
+  });
+</script>
+<style>.narrow { max-width: 34rem; }</style>

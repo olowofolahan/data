@@ -3,6 +3,20 @@
 import type { Category, Post, PostProduct, PublicProduct } from '../lib/types';
 
 const T = '2026-01-01T00:00:00Z';
+const SAMPLE_BODY = `This is **made-up test text** used to check the layout. It is not a real review.
+
+## What we looked at
+
+- Placeholder point about fit
+- Placeholder point about fabric
+- Placeholder point about care
+
+## Sample verdict
+
+A short paragraph of filler text with a [link to the disclosure page](/disclosure).
+
+<script>alert('this must be removed by the sanitiser')</script>
+<p onclick="alert(1)">This paragraph had an onclick attribute that must be stripped.</p>`;
 const amazon = (asin: string) => `https://www.amazon.com/dp/${asin}?tag=uko-test-20`;
 
 export const categories: Category[] = [
@@ -10,27 +24,30 @@ export const categories: Category[] = [
   ['jewellery-watches', 'Jewellery & Watches'], ['sunglasses-hats', 'Sunglasses & Hats'],
 ].map(([slug, name], i) => ({ id: `cat-${slug}`, slug, name, sort: i + 1 }));
 
-const product = (n: number, slug: string, cat: string, name: string, verdict: string, fit_note: string | null = null): PublicProduct => {
+const product = (n: number, slug: string, cat: string, name: string, verdict: string, fit_note: string | null = null, top_pick_rank: number | null = null): PublicProduct => {
   const asin = `B0TEST${String(n).padStart(4, '0')}`;
   return {
     id: `prod-${n}`, slug, name, brand: `Test Brand ${String.fromCharCode(64 + n)}`, asin,
     image_url: null, image_path: null, image_alt: `${name}, placeholder image`,
-    verdict, pros: [], cons: [], fit_note, category_id: `cat-${cat}`,
+    verdict, pros: ['Test pro: placeholder point one', 'Test pro: placeholder point two'], cons: ['Test con: placeholder point'],
+    fit_note, category_id: `cat-${cat}`, top_pick_rank,
     created_at: T, updated_at: T, amazon_url: amazon(asin),
   };
 };
 
 export const products: PublicProduct[] = [
-  product(1, 'sample-linen-shirt', 'men', 'Sample linen shirt', 'Test verdict: soft from the first wear.', 'Runs small, size up'),
-  product(2, 'sample-leather-tote', 'bags', 'Sample leather tote', 'Test verdict: fits a laptop and lunch.'),
-  product(3, 'sample-white-trainer', 'shoes', 'Sample white trainer', 'Test verdict: easy to clean.', 'True to size'),
-  product(4, 'sample-steel-watch', 'jewellery-watches', 'Sample steel watch', 'Test verdict: plain dial, easy to read.'),
+  product(1, 'sample-linen-shirt', 'men', 'Sample linen shirt', 'Test verdict: soft from the first wear.', 'Runs small, size up', 1),
+  product(2, 'sample-leather-tote', 'bags', 'Sample leather tote', 'Test verdict: fits a laptop and lunch.', null, 2),
+  product(3, 'sample-white-trainer', 'shoes', 'Sample white trainer', 'Test verdict: easy to clean.', 'True to size', 3),
+  product(4, 'sample-steel-watch', 'jewellery-watches', 'Sample steel watch', 'Test verdict: plain dial, easy to read.', null, 4),
   product(5, 'sample-wrap-dress', 'women', 'Sample wrap dress', 'Test verdict: works for office and evening.', 'Long in the body'),
   product(6, 'sample-bucket-hat', 'sunglasses-hats', 'Sample bucket hat', 'Test verdict: packs flat.'),
+  product(7, 'sample-canvas-backpack', 'bags', 'Sample canvas backpack', 'Test verdict: light, with a padded back.'),
+  product(8, 'sample-straw-hat', 'sunglasses-hats', 'Sample straw hat', 'Test verdict: wide brim, holds its shape.', 'One size, runs large'),
 ];
 
 const post = (n: number, slug: string, type: Post['type'], cat: string, title: string, excerpt: string, day: number): Post => ({
-  id: `post-${n}`, slug, type, title, excerpt, body_md: 'Sample body text.',
+  id: `post-${n}`, slug, type, title, excerpt, body_md: SAMPLE_BODY,
   hero_image_url: null, hero_image_path: null, hero_image_alt: `${title}, placeholder image`,
   category_id: `cat-${cat}`, author_id: 'author-test-a', status: 'published',
   published_at: `2026-01-${String(day).padStart(2, '0')}T09:00:00Z`,
@@ -51,7 +68,10 @@ export const postProducts: PostProduct[] = [
   { post_id: 'post-1', product_id: 'prod-1', position: 1, note: null },
   { post_id: 'post-2', product_id: 'prod-2', position: 1, note: null },
   { post_id: 'post-3', product_id: 'prod-3', position: 1, note: null },
+  { post_id: 'post-4', product_id: 'prod-2', position: 1, note: 'Test note: best for laptops' },
+  { post_id: 'post-4', product_id: 'prod-7', position: 2, note: 'Test note: lightest option' },
+  { post_id: 'post-5', product_id: 'prod-6', position: 1, note: 'Test note: packs flat' },
+  { post_id: 'post-5', product_id: 'prod-8', position: 2, note: null },
+  { post_id: 'post-6', product_id: 'prod-4', position: 1, note: null },
 ];
 
-// Products featured on the home page, in order. Later this can be a settings column or a flag.
-export const topPickSlugs = ['sample-linen-shirt', 'sample-leather-tote', 'sample-white-trainer', 'sample-steel-watch'];

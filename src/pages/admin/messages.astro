@@ -1,0 +1,47 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="Messages">
+  <div class="toolbar">
+    <label><input type="checkbox" id="show-handled" /> Show handled messages</label>
+  </div>
+  <p id="status" class="notice" role="status" aria-live="polite"></p>
+  <div id="list" class="list"></div>
+</Admin>
+
+<script>
+  import { sb, requireStaff, h, friendly, notice, byId, fmtDate, writeError } from '../../lib/admin';
+
+  await requireStaff();
+  const status = byId('status');
+  const list = byId<HTMLDivElement>('list');
+  const showHandled = byId('show-handled');
+
+  async function load() {
+    let q = sb.from('messages').select('id,name,email,body,handled,created_at').order('created_at', { ascending: false }).limit(200);
+    if (!showHandled.checked) q = q.eq('handled', false);
+    const { data, error } = await q;
+    if (error) return notice(status, false, friendly(error));
+    list.replaceChildren(...(data ?? []).map((m) => {
+      const box = h('input', { type: 'checkbox', id: `h-${m.id}`, checked: m.handled });
+      box.addEventListener('change', async () => {
+        const err = writeError(await sb.from('messages').update({ handled: box.checked }).eq('id', m.id).select('id'));
+        if (err) { box.checked = !box.checked; return notice(status, false, err); }
+        notice(status, true, box.checked ? 'Marked as handled.' : 'Marked as not handled.');
+      });
+      // Reply link built from the stored address; mailto only, and the address is URL-encoded.
+      return h('article', { className: 'card msg' },
+        h('p', { className: 'meta' }, h('strong', {}, m.name), ' · ', h('a', { href: `mailto:${encodeURIComponent(m.email)}` }, m.email), ' · ', fmtDate(m.created_at)),
+        h('p', { className: 'body' }, m.body),
+        h('label', { htmlFor: box.id }, box, ' Handled'));
+    }));
+    if (!data?.length) list.append(h('p', { className: 'muted' }, 'No messages to show.'));
+  }
+  showHandled.addEventListener('change', load);
+  load();
+</script>
+<style>
+  .list { display: grid; gap: 1rem; }
+  :global(.msg .body) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  :global(.msg .meta) { font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
+</style>

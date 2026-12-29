@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import Disclosure from './Disclosure.astro';
+import ProductCard from './ProductCard.astro';
+import AmazonButton from './AmazonButton.astro';
+import { getCategories, postImage, type LinkedProduct } from '../lib/content';
+import { renderMarkdown } from '../lib/markdown';
+import type { Post } from '../lib/types';
+
+interface Props { post: Post; products: LinkedProduct[] }
+const { post, products } = Astro.props;
+const categories = await getCategories();
+const category = categories.find((c) => c.id === post.category_id);
+const slugOf = (id: string) => categories.find((c) => c.id === id)?.slug;
+const isReview = post.type === 'review';
+const main = isReview ? products[0] : undefined;
+const html = renderMarkdown(post.body_md ?? '');
+const hero = postImage(post, category?.slug);
+const date = new Date(post.published_at!).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const site = Astro.site!;
+const url = new URL(Astro.url.pathname, site).href;
+
+const org = { '@type': 'Organization', name: 'uko', url: site.href };
+const article = {
+  '@context': 'https://schema.org', '@type': 'Article',
+  headline: post.title, description: post.seo_description ?? post.excerpt,
+  datePublished: post.published_at, dateModified: post.updated_at,
+  image: new URL(hero, site).href, mainEntityOfPage: url, author: org, publisher: org,
+};
+// Review markup only for a real review with a product, and never a rating.
+const review = main && {
+  '@context': 'https://schema.org', '@type': 'Review',
+  name: post.title, reviewBody: main.verdict, datePublished: post.published_at, author: org, publisher: org, url,
+  itemReviewed: { '@type': 'Product', name: main.name, brand: { '@type': 'Brand', name: main.brand }, image: new URL(hero, site).href },
+};
+// JSON.stringify output from our own data; '<' is escaped so it can never close the script tag.
+const ld = (o: object) => JSON.stringify(o).replace(/</g, '\\u003c');
+---
+<Base title={post.seo_title ?? post.title} description={post.seo_description ?? post.excerpt} type="article" image={hero.startsWith('/') ? undefined : hero}>
+  <script type="application/ld+json" is:inline set:html={ld(article)} />
+  {review && <script type="application/ld+json" is:inline set:html={ld(review)} />}
+
+  <article class:list={['post', { 'has-bar': main }]}>
+    <div class="wrap">
+      <header class="page-head head">
+        <p class="eyebrow">
+          <a href={isReview ? '/reviews' : '/guides'}>{isReview ? 'Review' : 'Guide'}</a>
+          {category && <> · <a href={`/category/${category.slug}`}>{category.name}</a></>}
+        </p>
+        <h1>{post.title}</h1>
+        <p class="lede">{post.excerpt}</p>
+        <p class="meta">Published <time datetime={post.published_at}>{date}</time></p>
+        <Disclosure />
+      </header>
+
+      <img class="hero" src={hero} alt={post.hero_image_alt} width="1200" height="675" fetchpriority="high" />
+
+      {main && (
+        <aside class="glance" aria-labelledby="glance-title">
+          <h2 id="glance-title">At a glance: {main.name}</h2>
+          <p class="verdict">{main.verdict}</p>
+          <div class="pc">
+            {main.pros.length > 0 && <div><h3>Good</h3><ul>{main.pros.map((x) => <li>{x}</li>)}</ul></div>}
+            {main.cons.length > 0 && <div><h3>Less good</h3><ul>{main.cons.map((x) => <li>{x}</li>)}</ul></div>}
+          </div>
+          {main.fit_note && <p><strong>Fit:</strong> {main.fit_note}</p>}
+          <AmazonButton url={main.amazon_url} productSlug={main.slug} productName={main.name} postSlug={post.slug} />
+        </aside>
+      )}
+
+      <div class="prose body" set:html={html} />
+
+      {!isReview && products.length > 0 && (
+        <section class="compare" aria-labelledby="compare-title">
+          <h2 id="compare-title">Side by side</h2>
+          <div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Product</th><th scope="col">Brand</th><th scope="col">Verdict</th><th scope="col">Fit</th><th scope="col"><span class="visually-hidden">Link</span></th></tr></thead>
+              <tbody>
+                {products.map((p) => (
+                  <tr>
+                    <th scope="row">{p.name}</th>
+                    <td>{p.brand}</td>
+                    <td>{p.verdict}</td>
+                    <td>{p.fit_note ?? 'No note'}</td>
+                    <td><AmazonButton url={p.amazon_url} productSlug={p.slug} productName={p.name} postSlug={post.slug} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {(isReview ? products.slice(1) : products).length > 0 && (
+        <section class="picks" aria-labelledby="picks-title">
+          <h2 id="picks-title">{isReview ? 'Also mentioned' : 'The picks'}</h2>
+          <div class="grid grid-4">
+            {(isReview ? products.slice(1) : products).map((p) => (
+              <ProductCard product={p} postSlug={post.slug} note={p.note} categorySlug={slugOf(p.category_id)} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+
+    {main && (
+      <div class="sticky-bar">
+        <span class="sticky-name">{main.name}</span>
+        <AmazonButton url={main.amazon_url} productSlug={main.slug} productName={main.name} postSlug={post.slug} />
+      </div>
+    )}
+  </article>
+</Base>
+
+<style>
+  .head { max-width: 46rem; }
+  .meta { font-size: .9rem; color: var(--muted); }
+  .hero { width: 100%; max-height: 32rem; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 2rem; }
+  .glance { background: var(--surface); border: 1px solid var(--line); padding: 1.5rem; margin-bottom: 2rem; max-width: 42rem; }
+  .glance h2 { font-size: 1.4rem; }
+  .glance h3 { font-family: var(--sans); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .pc { display: grid; gap: 1rem; }
+  @media (min-width: 600px) { .pc { grid-template-columns: 1fr 1fr; } }
+  .pc ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+  .compare, .picks { padding-block: 2.5rem; border-top: 1px solid var(--line); margin-top: 2.5rem; }
+  .table-scroll { overflow-x: auto; position: relative; } /* relative: keeps visually-hidden spans inside the scroller */
+  table { border-collapse: collapse; width: 100%; min-width: 40rem; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: .75rem .6rem; border-bottom: 1px solid var(--line); }
+  thead th { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  tbody th { font-family: var(--serif); font-weight: 500; }
+  .sticky-bar { display: none; }
+  @media (max-width: 599px) {
+    .has-bar { padding-bottom: 4.5rem; }
+    .sticky-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: .6rem 1rem;
+      background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgb(0 0 0 / .06);
+    }
+    .sticky-name { font-size: .85rem; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sticky-bar :global(.btn-amazon) { flex: none; }
+  }
+</style>

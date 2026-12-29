@@ -1,0 +1,145 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import ImageField from '../../../components/ImageField.astro';
+---
+<Admin title="Edit product">
+  <p><a href="/admin/products">Back to products</a></p>
+  <form id="product-form" class="form-grid two" novalidate>
+    <div class="field">
+      <label for="x-name">Product name</label>
+      <input id="x-name" required maxlength="150" aria-describedby="x-name-error" />
+      <p id="x-name-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="x-brand">Brand</label>
+      <input id="x-brand" required maxlength="80" aria-describedby="x-brand-error" />
+      <p id="x-brand-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="x-slug">Slug</label>
+      <input id="x-slug" required maxlength="80" aria-describedby="x-slug-hint x-slug-error" />
+      <p id="x-slug-hint" class="hint">Lowercase letters, numbers and hyphens. Filled in from the name if left empty.</p>
+      <p id="x-slug-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="x-asin">ASIN</label>
+      <input id="x-asin" required maxlength="10" autocapitalize="characters" spellcheck="false" aria-describedby="x-asin-hint x-asin-error" />
+      <p id="x-asin-hint" class="hint">The 10-character code in the Amazon address after /dp/, for example B0ABC12345.</p>
+      <p id="x-asin-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="x-category">Category</label>
+      <select id="x-category" required aria-describedby="x-category-error"></select>
+      <p id="x-category-error" class="error" hidden></p>
+    </div>
+    <div class="field" id="rank-field" hidden>
+      <label for="x-rank">Top pick position (admins only)</label>
+      <input id="x-rank" type="number" min="1" max="99" aria-describedby="x-rank-hint" />
+      <p id="x-rank-hint" class="hint">1 shows first on the home page. Leave empty if this is not a top pick.</p>
+    </div>
+    <div class="field span-2">
+      <label for="x-verdict">Verdict (one line)</label>
+      <input id="x-verdict" required maxlength="200" aria-describedby="x-verdict-error" />
+      <p id="x-verdict-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="x-pros">Good points</label>
+      <textarea id="x-pros" rows="4" aria-describedby="x-pros-hint"></textarea>
+      <p id="x-pros-hint" class="hint">One per line.</p>
+    </div>
+    <div class="field">
+      <label for="x-cons">Less good points</label>
+      <textarea id="x-cons" rows="4" aria-describedby="x-cons-hint"></textarea>
+      <p id="x-cons-hint" class="hint">One per line.</p>
+    </div>
+    <div class="field span-2">
+      <label for="x-fit">Fit note (optional)</label>
+      <input id="x-fit" maxlength="120" placeholder="For example: runs small, size up" />
+    </div>
+    <div class="span-2"><ImageField prefix="img" label="Product image" /></div>
+    <div class="span-2 row-actions">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn btn-secondary" type="button" id="delete" hidden>Delete product</button>
+    </div>
+    <p id="status" class="notice span-2" role="status" aria-live="polite"></p>
+  </form>
+</Admin>
+
+<script>
+  import { sb, requireStaff, h, friendly, notice, byId, SLUG_RE, slugify, writeError } from '../../../lib/admin';
+  import { setFieldError } from '../../../lib/forms';
+  import { imageField } from '../../../lib/image-field';
+
+  const ASIN_RE = /^[A-Z0-9]{10}$/;
+  const { user, role } = await requireStaff();
+  const isAdmin = role === 'admin';
+  const status = byId('status');
+  let id = new URLSearchParams(location.search).get('id');
+  const f = {
+    name: byId('x-name'), brand: byId('x-brand'), slug: byId('x-slug'), asin: byId('x-asin'),
+    category: byId<HTMLSelectElement>('x-category'), rank: byId('x-rank'), verdict: byId('x-verdict'),
+    pros: byId<HTMLTextAreaElement>('x-pros'), cons: byId<HTMLTextAreaElement>('x-cons'), fit: byId('x-fit'),
+  };
+  const img = imageField('img');
+  byId('rank-field').hidden = !isAdmin;
+
+  const { data: cats } = await sb.from('categories').select('id,name').order('sort');
+  f.category.replaceChildren(h('option', { value: '' }, 'Choose a category'), ...(cats ?? []).map((c) => h('option', { value: c.id }, c.name)));
+
+  if (id) {
+    const { data: p, error } = await sb.from('products').select('*').eq('id', id).single();
+    if (error || !p) { notice(status, false, friendly(error)); id = null; }
+    else {
+      f.name.value = p.name; f.brand.value = p.brand; f.slug.value = p.slug; f.asin.value = p.asin;
+      f.category.value = p.category_id ?? ''; f.rank.value = p.top_pick_rank ?? ''; f.verdict.value = p.verdict ?? '';
+      f.pros.value = (p.pros ?? []).join('\n'); f.cons.value = (p.cons ?? []).join('\n'); f.fit.value = p.fit_note ?? '';
+      img.set({ url: p.image_url, path: p.image_path, alt: p.image_alt });
+      byId('delete').hidden = false;
+    }
+  }
+
+  f.name.addEventListener('blur', () => { if (!f.slug.value) f.slug.value = slugify(f.name.value); });
+  f.asin.addEventListener('input', () => { f.asin.value = f.asin.value.toUpperCase().replace(/\s/g, ''); });
+  const lines = (t: string) => t.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 10);
+
+  byId<HTMLFormElement>('product-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!f.slug.value) f.slug.value = slugify(f.name.value);
+    const rank = f.rank.value ? Number(f.rank.value) : null;
+    const errs: [HTMLElement, string | null][] = [
+      [f.name, f.name.value.trim() ? null : 'Add the product name.'],
+      [f.brand, f.brand.value.trim() ? null : 'Add the brand.'],
+      [f.slug, SLUG_RE.test(f.slug.value) ? null : 'Use lowercase letters, numbers and single hyphens.'],
+      [f.asin, ASIN_RE.test(f.asin.value) ? null : 'An ASIN is exactly 10 capital letters or digits.'],
+      [f.category, f.category.value ? null : 'Choose a category.'],
+      [f.verdict, f.verdict.value.trim() ? null : 'Add a one-line verdict.'],
+    ];
+    errs.forEach(([el, m]) => setFieldError(el, m));
+    const image = img.get();
+    const firstBad = errs.find(([, m]) => m)?.[0] as HTMLInputElement | undefined;
+    if (firstBad || image.error) { firstBad?.focus(); return notice(status, false, 'Some fields need fixing.'); }
+    if (rank != null && !(Number.isInteger(rank) && rank >= 1)) return notice(status, false, 'Top pick position must be a whole number from 1.');
+
+    const row: Record<string, unknown> = {
+      name: f.name.value.trim(), brand: f.brand.value.trim(), slug: f.slug.value, asin: f.asin.value,
+      category_id: f.category.value, verdict: f.verdict.value.trim(), pros: lines(f.pros.value), cons: lines(f.cons.value),
+      fit_note: f.fit.value.trim() || null, image_url: image.url, image_path: image.path, image_alt: image.alt,
+    };
+    if (isAdmin) row.top_pick_rank = rank; // authors never send it; the database rejects it from them anyway
+    const res = id
+      ? await sb.from('products').update(row).eq('id', id).select('id').single()
+      : await sb.from('products').insert({ ...row, created_by: user.id }).select('id').single();
+    if (res.error) return notice(status, false, friendly(res.error));
+    id = res.data.id as string;
+    history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+    byId('delete').hidden = false;
+    notice(status, true, 'Saved.');
+  });
+
+  byId('delete').addEventListener('click', async () => {
+    if (!id || !confirm('Delete this product? It will also be removed from any posts.')) return;
+    const err = writeError(await sb.from('products').delete().eq('id', id).select('id'));
+    if (err) return notice(status, false, err);
+    location.replace('/admin/products');
+  });
+</script>

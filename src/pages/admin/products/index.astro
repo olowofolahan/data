@@ -1,0 +1,32 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+---
+<Admin title="Products">
+  <div class="toolbar"><a class="btn" href="/admin/products/edit">New product</a></div>
+  <p id="status" class="notice" role="status"></p>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Brand</th><th scope="col">ASIN</th><th scope="col">Top pick</th><th scope="col">Actions</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</Admin>
+
+<script>
+  import { sb, requireStaff, h, friendly, notice, byId } from '../../../lib/admin';
+
+  const { user, role } = await requireStaff();
+  const { data, error } = await sb.from('products').select('id,name,brand,asin,top_pick_rank,created_by').order('name');
+  if (error) notice(byId('status'), false, friendly(error));
+  const rows = byId('rows');
+  rows.replaceChildren(...(data ?? []).map((p) => {
+    const mine = role === 'admin' || p.created_by === user.id;
+    const edit = `/admin/products/edit?id=${encodeURIComponent(p.id)}`;
+    return h('tr', {},
+      h('th', { scope: 'row' }, mine ? h('a', { href: edit }, p.name) : p.name),
+      h('td', {}, p.brand), h('td', {}, h('code', {}, p.asin)),
+      h('td', {}, p.top_pick_rank == null ? '' : `#${p.top_pick_rank}`),
+      h('td', {}, mine ? h('a', { href: edit }, 'Edit') : h('span', { className: 'muted' }, 'Read only')));
+  }));
+  if (!data?.length) rows.append(h('tr', {}, h('td', { colSpan: 5 }, 'No products yet.')));
+</script>

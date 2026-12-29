@@ -1,0 +1,184 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import ImageField from '../../../components/ImageField.astro';
+---
+<Admin title="Edit post">
+  <p><a href="/admin/posts">Back to posts</a></p>
+  <form id="post-form" class="form-grid two" novalidate>
+    <div class="field span-2">
+      <label for="p-title">Title</label>
+      <input id="p-title" required maxlength="200" aria-describedby="p-title-error" />
+      <p id="p-title-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="p-slug">Slug (web address)</label>
+      <input id="p-slug" required maxlength="80" aria-describedby="p-slug-hint p-slug-error" />
+      <p id="p-slug-hint" class="hint">Lowercase letters, numbers and hyphens. Filled in from the title if left empty.</p>
+      <p id="p-slug-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="p-type">Type</label>
+      <select id="p-type"><option value="review">Review</option><option value="guide">Guide</option></select>
+    </div>
+    <div class="field">
+      <label for="p-category">Category</label>
+      <select id="p-category" required aria-describedby="p-category-error"></select>
+      <p id="p-category-error" class="error" hidden></p>
+    </div>
+    <div class="field">
+      <label for="p-status">Status</label>
+      <select id="p-status"><option value="draft">Draft (hidden)</option><option value="published">Published</option></select>
+    </div>
+    <div class="field">
+      <label for="p-date">Publish date and time</label>
+      <input id="p-date" type="datetime-local" aria-describedby="p-date-hint" />
+      <p id="p-date-hint" class="hint">Left empty, it is set to now when you publish. A future date schedules the post.</p>
+    </div>
+    <div class="field span-2">
+      <label for="p-excerpt">Short summary</label>
+      <textarea id="p-excerpt" maxlength="300" rows="2" aria-describedby="p-excerpt-error"></textarea>
+      <p id="p-excerpt-error" class="error" hidden></p>
+    </div>
+    <div class="field span-2">
+      <label for="p-body">Body (Markdown)</label>
+      <textarea id="p-body" rows="18" aria-describedby="p-body-hint"></textarea>
+      <p id="p-body-hint" class="hint">Use ## for headings, - for lists and [text](link) for links. Scripts and embedded code are removed when the page is shown.</p>
+    </div>
+    <div class="span-2"><ImageField prefix="hero" label="Main image" /></div>
+    <div class="field">
+      <label for="p-seo-title">Search title (optional)</label>
+      <input id="p-seo-title" maxlength="70" />
+    </div>
+    <div class="field">
+      <label for="p-seo-desc">Search description (optional)</label>
+      <input id="p-seo-desc" maxlength="160" />
+    </div>
+
+    <fieldset class="span-2 links">
+      <legend class="label">Products in this post</legend>
+      <p class="hint">For a review, put the main product first. Lower numbers show first.</p>
+      <div id="links"></div>
+      <button type="button" class="btn btn-secondary btn-small" id="add-link">Add a product</button>
+    </fieldset>
+
+    <div class="span-2 row-actions">
+      <button class="btn" type="submit">Save</button>
+      <button class="btn btn-secondary" type="button" id="delete" hidden>Delete post</button>
+    </div>
+    <p id="status" class="notice span-2" role="status" aria-live="polite"></p>
+  </form>
+</Admin>
+
+<script>
+  import { sb, requireStaff, h, friendly, notice, byId, SLUG_RE, slugify, writeError } from '../../../lib/admin';
+  import { setFieldError } from '../../../lib/forms';
+  import { imageField } from '../../../lib/image-field';
+
+  const { user } = await requireStaff();
+  const status = byId('status');
+  let id = new URLSearchParams(location.search).get('id');
+  const f = {
+    title: byId('p-title'), slug: byId('p-slug'), type: byId<HTMLSelectElement>('p-type'), category: byId<HTMLSelectElement>('p-category'),
+    status: byId<HTMLSelectElement>('p-status'), date: byId('p-date'), excerpt: byId<HTMLTextAreaElement>('p-excerpt'),
+    body: byId<HTMLTextAreaElement>('p-body'), seoTitle: byId('p-seo-title'), seoDesc: byId('p-seo-desc'),
+  };
+  const hero = imageField('hero');
+  const links = byId<HTMLDivElement>('links');
+
+  const [{ data: cats }, { data: products }] = await Promise.all([
+    sb.from('categories').select('id,name').order('sort'),
+    sb.from('products').select('id,name,brand').order('name'),
+  ]);
+  f.category.replaceChildren(h('option', { value: '' }, 'Choose a category'), ...(cats ?? []).map((c) => h('option', { value: c.id }, c.name)));
+
+  let n = 0;
+  function addLink(v: { product_id?: string; position?: number; note?: string | null } = {}) {
+    n++;
+    const select = h('select', { id: `l-prod-${n}`, className: 'input' }, h('option', { value: '' }, 'Choose a product'),
+      ...(products ?? []).map((p) => h('option', { value: p.id, selected: p.id === v.product_id }, `${p.name} (${p.brand})`)));
+    const pos = h('input', { id: `l-pos-${n}`, type: 'number', min: 1, max: 100, value: String(v.position ?? links.children.length + 1), className: 'input' });
+    const note = h('input', { id: `l-note-${n}`, maxlength: 200, value: v.note ?? '', className: 'input' });
+    const row = h('div', { className: 'link-row' },
+      h('div', { className: 'field' }, h('label', { htmlFor: select.id }, 'Product'), select),
+      h('div', { className: 'field' }, h('label', { htmlFor: pos.id }, 'Order'), pos),
+      h('div', { className: 'field' }, h('label', { htmlFor: note.id }, 'Short note (optional)'), note),
+      h('button', { type: 'button', className: 'linkish', onclick: () => row.remove() }, 'Remove'));
+    links.append(row);
+  }
+  byId('add-link').addEventListener('click', () => addLink());
+
+  const toLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '');
+
+  if (id) {
+    const { data: p, error } = await sb.from('posts').select('*').eq('id', id).single();
+    if (error || !p) { notice(status, false, friendly(error)); id = null; }
+    else {
+      f.title.value = p.title; f.slug.value = p.slug; f.type.value = p.type; f.category.value = p.category_id ?? '';
+      f.status.value = p.status; f.date.value = toLocal(p.published_at); f.excerpt.value = p.excerpt ?? '';
+      f.body.value = p.body_md ?? ''; f.seoTitle.value = p.seo_title ?? ''; f.seoDesc.value = p.seo_description ?? '';
+      hero.set({ url: p.hero_image_url, path: p.hero_image_path, alt: p.hero_image_alt });
+      const { data: l } = await sb.from('post_products').select('product_id,position,note').eq('post_id', id).order('position');
+      (l ?? []).forEach(addLink);
+      byId('delete').hidden = false;
+    }
+  }
+
+  f.title.addEventListener('blur', () => { if (!f.slug.value) f.slug.value = slugify(f.title.value); });
+
+  byId<HTMLFormElement>('post-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!f.slug.value) f.slug.value = slugify(f.title.value);
+    const errs: [HTMLElement, string | null][] = [
+      [f.title, f.title.value.trim() ? null : 'Add a title.'],
+      [f.slug, SLUG_RE.test(f.slug.value) ? null : 'Use lowercase letters, numbers and single hyphens.'],
+      [f.category, f.category.value ? null : 'Choose a category.'],
+      [f.excerpt, f.excerpt.value.trim() ? null : 'Add a short summary.'],
+    ];
+    errs.forEach(([el, m]) => setFieldError(el, m));
+    const img = hero.get();
+    const firstBad = errs.find(([, m]) => m)?.[0];
+    if (firstBad || img.error) { (firstBad as HTMLInputElement | undefined)?.focus(); return notice(status, false, 'Some fields need fixing.'); }
+
+    const rows = [...links.querySelectorAll<HTMLElement>('.link-row')].map((r) => {
+      const [sel, pos, note] = r.querySelectorAll<HTMLInputElement>('select, input');
+      return { product_id: sel.value, position: Math.max(1, Number(pos.value) || 1), note: note.value.trim() || null };
+    }).filter((r) => r.product_id);
+    if (new Set(rows.map((r) => r.product_id)).size !== rows.length) return notice(status, false, 'Each product can only be added once.');
+
+    const publishedAt = f.date.value ? new Date(f.date.value).toISOString() : f.status.value === 'published' ? new Date().toISOString() : null;
+    const row = {
+      title: f.title.value.trim(), slug: f.slug.value, type: f.type.value, category_id: f.category.value,
+      status: f.status.value, published_at: publishedAt, excerpt: f.excerpt.value.trim(), body_md: f.body.value,
+      hero_image_url: img.url, hero_image_path: img.path, hero_image_alt: img.alt,
+      seo_title: f.seoTitle.value.trim() || null, seo_description: f.seoDesc.value.trim() || null,
+    };
+    const btn = (e.submitter as HTMLButtonElement) ?? null;
+    if (btn) btn.disabled = true;
+    const res = id
+      ? await sb.from('posts').update(row).eq('id', id).select('id').single()
+      : await sb.from('posts').insert({ ...row, author_id: user.id }).select('id').single();
+    if (res.error) { if (btn) btn.disabled = false; return notice(status, false, friendly(res.error)); }
+    id = res.data.id as string;
+    history.replaceState(null, '', `?id=${encodeURIComponent(id)}`);
+    // shortcut: delete-then-insert is two calls, not one transaction; fine for one editor at a time.
+    const del = await sb.from('post_products').delete().eq('post_id', id);
+    const ins = del.error || !rows.length ? del : await sb.from('post_products').insert(rows.map((r) => ({ ...r, post_id: id })));
+    if (btn) btn.disabled = false;
+    byId('delete').hidden = false;
+    if (f.status.value === 'published' && !f.date.value) f.date.value = toLocal(publishedAt);
+    notice(status, !ins.error, ins.error ? `Post saved, but the product list was not: ${friendly(ins.error)}` : 'Saved.');
+  });
+
+  byId('delete').addEventListener('click', async () => {
+    if (!id || !confirm('Delete this post? This cannot be undone.')) return;
+    const err = writeError(await sb.from('posts').delete().eq('id', id).select('id'));
+    if (err) return notice(status, false, err);
+    location.replace('/admin/posts');
+  });
+</script>
+
+<style>
+  .links { border: 1px solid var(--line); padding: 1rem; margin: 0 0 1rem; border-radius: var(--radius); }
+  :global(.link-row) { display: grid; gap: 0 1rem; align-items: end; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+  @media (min-width: 900px) { :global(.link-row) { grid-template-columns: 2fr 6rem 2fr auto; } :global(.link-row .linkish) { margin-bottom: 1.6rem; } }
+</style>
