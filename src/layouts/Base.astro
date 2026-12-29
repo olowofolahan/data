@@ -1,0 +1,53 @@
+---
+import '@fontsource-variable/fraunces';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { usingSampleData } from '../lib/content';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string; // [NEEDED] a 1200x630 social share image for pages without their own
+  type?: 'website' | 'article';
+  noindex?: boolean;
+}
+const { title, description, image, type = 'website', noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === 'uko' ? title : `${title} | uko`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content="uko" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {usingSampleData && (
+      <p class="sample-banner">Preview: every product, brand and post on this page is made-up test data.</p>
+    )}
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .sample-banner { margin: 0; padding: .4rem 1rem; background: #2b2622; color: #f8f4ee; font-size: .8rem; text-align: center; }
+  main:focus { outline: none; }
+</style>

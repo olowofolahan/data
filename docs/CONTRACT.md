@@ -7,7 +7,7 @@ Supabase project: `affiliate-site-dev` (ref `rpvxedvvqsmebphyjcsr`, us-east-1)
 - Turnstile: `PUBLIC_TURNSTILE_SITE_KEY` (browser). Use Cloudflare's test site key `1x00000000000000000000AA` in dev. Secret lives only in Edge Function secrets (`TURNSTILE_SECRET`), test secret `1x0000000000000000000000000000000AA`.
 
 ## Stack
-- Front end: Astro 5, `output: 'server'`, `@astrojs/cloudflare` adapter, TypeScript, `@supabase/supabase-js` v2. No CSS framework required; vanilla CSS with custom properties is fine.
+- Front end: Astro 7.5 (Astro 5 failed npm audit), `output: 'server'`, `@astrojs/cloudflare` 15 adapter (build output `.cloudflare/output/`), TypeScript, `@supabase/supabase-js` v2. No CSS framework required; vanilla CSS with custom properties is fine.
 - Back end: Supabase Postgres + Auth (email/password + TOTP MFA) + Storage + Edge Functions (Deno).
 
 ## Tables (schema `public`) — the shapes the front end may rely on
@@ -18,7 +18,8 @@ categories(id uuid pk, name text, slug text unique, sort int)
 products(id uuid pk, slug text unique, name text, brand text, asin text check '^[A-Z0-9]{10}$',
          image_url text null, image_path text null, image_alt text,
          verdict text, pros text[], cons text[], fit_note text null,
-         category_id uuid fk, created_by uuid fk profiles, created_at, updated_at)
+         category_id uuid fk, top_pick_rank int null (1 = first on home page; null = not a top pick; admin only),
+         created_by uuid fk profiles, created_at, updated_at)
 posts(id uuid pk, slug text unique, type text check in ('review','guide'), title text, excerpt text,
       body_md text, hero_image_url text null, hero_image_path text null, hero_image_alt text,
       category_id uuid fk, author_id uuid fk profiles, status text check in ('draft','published'),
@@ -32,7 +33,7 @@ messages(id uuid, name text, email text, body text, handled bool, created_at) --
 Storage bucket `images` (public read). Object path `{auth.uid()}/{uuid}.{jpg|png|webp}`, ≤ 2 MB, mime jpeg/png/webp. Public URL: `${URL}/storage/v1/object/public/images/${path}`.
 
 ## Views / RPCs for the public site
-- `public_products` view: products + computed `amazon_url` = `https://{marketplace_domain}/dp/{asin}?tag={amazon_tag}` (built in SQL, never by the browser). Front end must render buttons from `amazon_url` only.
+- `public_products` view: products + computed `amazon_url` = `https://{marketplace_domain}/dp/{asin}?tag={amazon_tag}` (built in SQL, never by the browser). Front end must render buttons from `amazon_url` only. Home page top picks = `top_pick_rank is not null order by top_pick_rank limit 8`.
 - Published posts are read from `posts` directly (RLS returns only `status='published' and published_at <= now()` to anon).
 - `rpc('record_click', { p_product_slug text, p_post_slug text|null })` → void. Callable by anon. Unknown slugs are ignored. Front end calls it with `navigator.sendBeacon` or `fetch(..., {keepalive:true})` on button press and never blocks navigation.
 

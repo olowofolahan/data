@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import PostCard from '../components/PostCard.astro';
+import SignupForm from '../components/SignupForm.astro';
+import { getCategories, getFeaturedGuides, getLatestReviews, getTopPicks } from '../lib/content';
+
+const [categories, picks, reviews, guides] = await Promise.all([
+  getCategories(), getTopPicks(4), getLatestReviews(3), getFeaturedGuides(3),
+]);
+const categoryOf = (id: string) => categories.find((c) => c.id === id);
+---
+<Base
+  title="uko"
+  description="Plain reviews and buying guides for clothing and accessories sold on Amazon, with notes on fit, fabric and who each piece suits."
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Clothing and accessories</p>
+        <h1 id="hero-title">Clothes and accessories worth buying, reviewed.</h1>
+        <p class="lede">Short, plain reviews of things you can buy on Amazon: how they fit, what they are made of, and who they suit.</p>
+        <p class="actions">
+          <a class="btn" href="/reviews">Read the reviews</a>
+          <a href="/guides">Browse the guides</a>
+        </p>
+        <p class="disclosure-note">
+          uko earns a commission when you buy through our Amazon links, at no extra cost to you.{' '}
+          <a href="/disclosure">How this works</a>
+        </p>
+      </div>
+      <figure class="hero-media">
+        <img src="/img/hero-placeholder.svg" alt="Placeholder drawing of a dress on a plain background" width="1200" height="1500" fetchpriority="high" />
+        <figcaption><span class="needed">[NEEDED] hero photo</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="picks-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="picks-title">Top picks</h2>
+      </div>
+      <div class="grid grid-4">
+        {picks.map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="reviews-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="reviews-title">Latest reviews</h2>
+        <a href="/reviews">All reviews</a>
+      </div>
+      <div class="grid grid-3 grid-posts">
+        {reviews.map((p) => <PostCard post={p} category={categoryOf(p.category_id)} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="guides-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="guides-title">Guides</h2>
+        <a href="/guides">All guides</a>
+      </div>
+      <div class="grid grid-3 grid-posts">
+        {guides.map((p) => <PostCard post={p} category={categoryOf(p.category_id)} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cats-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="cats-title">Shop by category</h2>
+      </div>
+      <ul class="grid tiles">
+        {categories.map((c) => (
+          <li>
+            <a class="tile" href={`/category/${c.slug}`}>
+              <img src={`/img/ph-${c.slug}.svg`} alt="" width="600" height="600" loading="lazy" decoding="async" />
+              <span>{c.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <SignupForm />
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 5vw, 4rem); }
+  .hero-grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.1fr .9fr; gap: 4rem; } }
+  h1 { font-size: clamp(2.3rem, 6vw, 4.2rem); margin-bottom: .4em; }
+  .lede { font-size: 1.15rem; max-width: 34rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 1.5rem 0; }
+  .btn { text-decoration: none; }
+  .disclosure-note { font-size: .875rem; color: var(--muted); max-width: 34rem; border-left: 2px solid var(--line); padding-left: .75rem; }
+  .hero-media { margin: 0; position: relative; }
+  .hero-media img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .hero-media figcaption { position: absolute; left: .75rem; bottom: .75rem; }
+  @media (max-width: 899px) { .hero-media img { aspect-ratio: 4 / 3; } }
+
+  .tiles { list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 900px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (max-width: 899px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tile { display: block; text-decoration: none; }
+  .tile img { aspect-ratio: 1; width: 100%; margin-bottom: .5rem; transition: opacity .2s; }
+  .tile:hover img { opacity: .9; }
+  .tile span { font-family: var(--serif); font-size: 1.05rem; line-height: 1.3; display: block; }
+  @media (max-width: 599px) { .tile span { font-size: .9rem; } }
+  .tile:hover span { text-decoration: underline; }
+</style>
