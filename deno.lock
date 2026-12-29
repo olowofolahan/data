@@ -1,0 +1,38 @@
+{
+  "version": "5",
+  "specifiers": {
+    "jsr:@std/assert@1": "1.0.19",
+    "jsr:@std/internal@^1.0.12": "1.0.14"
+  },
+  "jsr": {
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal"
+      ]
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@astrojs/check@~0.9.12",
+        "npm:@astrojs/cloudflare@^15.0.1",
+        "npm:@fontsource-variable/fraunces@^6.0.2",
+        "npm:@supabase/supabase-js@^2.121.0",
+        "npm:@types/sanitize-html@^2.16.2",
+        "npm:astro@^7.5.4",
+        "npm:marked@^18.4.5",
+        "npm:sanitize-html@^2.19.0",
+        "npm:typescript@^5.9.3"
+      ],
+      "overrides": {
+        "css-select": "^7.0.0",
+        "css-what": "^8.1.0",
+        "domutils": "^4.1.2"
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+# Nightly encrypted database backup for uko. Setup and restore steps: docs/BACKUP.md
+name: Database backup
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC every night
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::Secret SUPABASE_DB_URL is not set"; exit 1; fi
+          PG=/usr/lib/postgresql/17/bin
+          mkdir -p backup
+          # Schema of uko's own schemas (for reference; restore uses supabase/migrations).
+          "$PG/pg_dump" "$SUPABASE_DB_URL" --schema-only --no-owner -n public -n private -f backup/schema.sql
+          # Data: site content, messages, subscribers, and staff logins (auth). Short-lived auth rows are skipped.
+          "$PG/pg_dump" "$SUPABASE_DB_URL" --data-only --no-owner -n public -n auth \
+            --exclude-table-data=public.rate_limits \
+            --exclude-table-data=auth.schema_migrations \
+            --exclude-table-data=auth.audit_log_entries \
+            --exclude-table-data=auth.sessions \
+            --exclude-table-data=auth.refresh_tokens \
+            --exclude-table-data=auth.flow_state \
+            --exclude-table-data=auth.one_time_tokens \
+            --exclude-table-data=auth.mfa_challenges \
+            --exclude-table-data=auth.mfa_amr_claims \
+            -f backup/data.sql
+          date -u +%FT%TZ > backup/CREATED_AT
+          tar czf uko-backup.tar.gz -C backup .
+          rm -rf backup
+
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BACKUP_PASSPHRASE" ]; then echo "::error::Secret BACKUP_PASSPHRASE is not set"; shred -u uko-backup.tar.gz; exit 1; fi
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o uko-backup.tar.gz.gpg uko-backup.tar.gz
+          shred -u uko-backup.tar.gz
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: uko-db-backup-${{ github.run_number }}
+          path: uko-backup.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,15 @@
+{
+  "name": "uko-supabase-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "NODE_USE_ENV_PROXY=1 node --no-warnings --test --test-concurrency=1",
+    "setup-users": "node setup-users.mjs",
+    "enroll": "NODE_USE_ENV_PROXY=1 node --no-warnings enroll-mfa.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "bcryptjs": "^3.0.3",
+    "otpauth": "^9.6.0"
+  }
+}

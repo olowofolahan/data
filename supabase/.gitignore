@@ -1,0 +1,4 @@
+# Test account passwords and TOTP secrets: never commit.
+.env.test
+tests/node_modules/
+.temp/
