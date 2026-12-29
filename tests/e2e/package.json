@@ -1,0 +1,15 @@
+{
+  "name": "uko-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bash run-all.sh",
+    "security": "NODE_USE_ENV_PROXY=1 node --no-warnings --test --test-concurrency=1 security/",
+    "browser": "NODE_USE_ENV_PROXY=1 node --no-warnings browser/run.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "axe-core": "^4.10.0",
+    "otpauth": "^9.6.0"
+  }
+}

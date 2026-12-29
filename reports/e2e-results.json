@@ -1,0 +1,1790 @@
+{
+ "when": "2026-12-29T14:56:32.980Z",
+ "site": "http://localhost:4321",
+ "results": [
+  {
+   "vp": 375,
+   "area": "public",
+   "name": "discovered pages",
+   "status": "PASS",
+   "detail": "3 reviews, 3 guides, 6 categories"
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/reviews",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/guides",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/about",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/contact",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/disclosure",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/privacy",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/subscribe/confirm",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/unsubscribe",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/no-such-page",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/reviews/sample-review-linen-shirt",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/reviews/sample-review-leather-tote",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/reviews/sample-review-white-trainer",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/guides/sample-guide-work-bags",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/guides/sample-guide-summer-hats",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/guides/sample-guide-everyday-watches",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/category/women",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/category/men",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/category/shoes",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/category/bags",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/category/jewellery-watches",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "page",
+   "name": "/category/sunglasses-hats",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "public",
+   "name": "draft post returns 404",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "nav",
+   "name": "every header and footer link resolves",
+   "status": "PASS",
+   "detail": "13 links"
+  },
+  {
+   "vp": 375,
+   "area": "nav",
+   "name": "clicking each main nav link navigates",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "nav",
+   "name": "categories menu: keyboard open, Escape closes and returns focus, outside click closes",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "amazon",
+   "name": "every Amazon button: href, rel, target",
+   "status": "PASS",
+   "detail": "20 buttons checked"
+  },
+  {
+   "vp": 375,
+   "area": "amazon",
+   "name": "pressing a button opens Amazon in a new tab and fires record_click with keepalive, without blocking",
+   "status": "PASS",
+   "detail": "record_click body {\"p_product_slug\":\"sample-linen-shirt\",\"p_post_slug\":\"sample-review-linen-shirt\"}"
+  },
+  {
+   "vp": 375,
+   "area": "amazon",
+   "name": "sticky phone bar: fixed at bottom on 375, hidden on 1440",
+   "status": "FAIL",
+   "detail": "last footer line hidden behind sticky bar"
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "invalid input is caught in the browser and nothing is sent",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "Turnstile widget renders and yields a token (test site key)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "valid submit reaches the live Edge Function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "server answer 200 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Thanks, your message has been sent.\""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "server answer 400 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Some details need fixing. Check the highlighted fields and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "server answer 403 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"The spam check did not pass. Please complete it again and resend.\""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "server answer 429 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Too many attempts from your connection. Please wait an hour and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "server answer 500 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Something went wrong on our side. Please try again later.\""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "server answer network error shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form contact",
+   "name": "honeypot field is hidden from people and sent to the server",
+   "status": "PASS",
+   "detail": "tabindex=-1 autocomplete=off"
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "invalid input is caught in the browser and nothing is sent",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "Turnstile widget renders and yields a token (test site key)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "valid submit reaches the live Edge Function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "server answer 200 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it.\""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "server answer 400 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Some details need fixing. Check the highlighted fields and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "server answer 403 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"The spam check did not pass. Please complete it again and resend.\""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "server answer 429 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Too many attempts from your connection. Please wait an hour and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "server answer 500 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Something went wrong on our side. Please try again later.\""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "server answer network error shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "form subscribe",
+   "name": "honeypot field is hidden from people and sent to the server",
+   "status": "PASS",
+   "detail": "tabindex=-1 autocomplete=off"
+  },
+  {
+   "vp": 375,
+   "area": "token /subscribe/confirm",
+   "name": "no token: button disabled with a message",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "token /subscribe/confirm",
+   "name": "opening the link sends nothing until the button is pressed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "token /subscribe/confirm",
+   "name": "bad token against the live function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "token /subscribe/confirm",
+   "name": "bad token (mocked 400) shows the right result",
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
+  },
+  {
+   "vp": 375,
+   "area": "token /subscribe/confirm",
+   "name": "good token (mocked 200) shows the right result",
+   "status": "PASS",
+   "detail": "\"Done. You are on the list, and every email has a link to unsubscribe.\""
+  },
+  {
+   "vp": 375,
+   "area": "token /unsubscribe",
+   "name": "no token: button disabled with a message",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "token /unsubscribe",
+   "name": "opening the link sends nothing until the button is pressed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "token /unsubscribe",
+   "name": "bad token against the live function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "token /unsubscribe",
+   "name": "bad token (mocked 400) shows the right result",
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
+  },
+  {
+   "vp": 375,
+   "area": "token /unsubscribe",
+   "name": "good token (mocked 200) shows the right result",
+   "status": "PASS",
+   "detail": "\"You are unsubscribed. You will not get any more emails from uko.\""
+  },
+  {
+   "vp": 375,
+   "area": "seo",
+   "name": "sitemap.xml lists only live pages and every URL works",
+   "status": "PASS",
+   "detail": "19 URLs; host uko.pages.dev"
+  },
+  {
+   "vp": 375,
+   "area": "seo",
+   "name": "robots.txt disallows /admin and points at the sitemap",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "seo",
+   "name": "admin pages are noindex (meta and X-Robots-Tag)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "headers",
+   "name": "CSP and security headers present on HTML responses in the browser",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "unsigned visitor to /admin is sent to /admin/login",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "login page uses Turnstile; wrong password shows a generic error",
+   "status": "PASS",
+   "detail": "captcha token sent: true; \"Email or password is not right, or the spam check failed. Please try again.\""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "admin signs in with password + TOTP",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "session is a bearer token in localStorage, no auth cookie; REST calls carry Authorization",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "dashboard: stats and clicks chart render",
+   "status": "PASS",
+   "detail": "2 chart rows; messages 0; subscribers 0"
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "product create with image upload (admin)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "wrong file type is refused in the uploader",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "product edit + top pick rank (admin)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "post create as draft with markdown XSS payloads and a product link",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "post publish then unpublish",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "post filter by status",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "categories: add, rename, delete",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "messages: list loads; mark handled",
+   "status": "NOT TESTED",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "subscribers: list and CSV export download",
+   "status": "PASS",
+   "detail": "uko-subscribers-2026-12-29.csv, 0 rows; 0 total, 0 confirmed"
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "settings: invalid tag refused in the form; valid save works",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "delete own e2e post and product through the UI",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "deleting a product leaves its uploaded image in storage (orphan check)",
+   "status": "FAIL",
+   "detail": "1 orphaned upload(s) after product delete (removed by the test)"
+  },
+  {
+   "vp": 375,
+   "area": "admin",
+   "name": "sign out returns to login and /admin then needs sign-in again",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "author A signs in with password + TOTP",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "dashboard hides admin stats and admin-only nav; clicks refused",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "admin-only screens show no data and refuse writes",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "B's draft is not listed or editable; B's product is read only",
+   "status": "PASS",
+   "detail": "message: \"Not found, or you do not have access to it.\""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "author A creates, publishes and deletes own e2e post; top pick field hidden",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "sign out",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "cleanup",
+   "name": "no e2e- posts, products or categories left",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "public",
+   "name": "discovered pages",
+   "status": "PASS",
+   "detail": "3 reviews, 3 guides, 6 categories"
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/reviews",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/guides",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/about",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/contact",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/disclosure",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/privacy",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/subscribe/confirm",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/unsubscribe",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/no-such-page",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/reviews/sample-review-linen-shirt",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/reviews/sample-review-leather-tote",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/reviews/sample-review-white-trainer",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/guides/sample-guide-work-bags",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/guides/sample-guide-summer-hats",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/guides/sample-guide-everyday-watches",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/category/women",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/category/men",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/category/shoes",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/category/bags",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/category/jewellery-watches",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "page",
+   "name": "/category/sunglasses-hats",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "public",
+   "name": "draft post returns 404",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "nav",
+   "name": "every header and footer link resolves",
+   "status": "PASS",
+   "detail": "13 links"
+  },
+  {
+   "vp": 1440,
+   "area": "nav",
+   "name": "clicking each main nav link navigates",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "nav",
+   "name": "categories menu: keyboard open, Escape closes and returns focus, outside click closes",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "amazon",
+   "name": "every Amazon button: href, rel, target",
+   "status": "PASS",
+   "detail": "20 buttons checked"
+  },
+  {
+   "vp": 1440,
+   "area": "amazon",
+   "name": "pressing a button opens Amazon in a new tab and fires record_click with keepalive, without blocking",
+   "status": "PASS",
+   "detail": "record_click body {\"p_product_slug\":\"sample-linen-shirt\",\"p_post_slug\":\"sample-review-linen-shirt\"}"
+  },
+  {
+   "vp": 1440,
+   "area": "amazon",
+   "name": "sticky phone bar: fixed at bottom on 375, hidden on 1440",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "invalid input is caught in the browser and nothing is sent",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "Turnstile widget renders and yields a token (test site key)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "valid submit reaches the live Edge Function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "server answer 200 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Thanks, your message has been sent.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "server answer 400 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Some details need fixing. Check the highlighted fields and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "server answer 403 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"The spam check did not pass. Please complete it again and resend.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "server answer 429 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Too many attempts from your connection. Please wait an hour and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "server answer 500 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Something went wrong on our side. Please try again later.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "server answer network error shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form contact",
+   "name": "honeypot field is hidden from people and sent to the server",
+   "status": "PASS",
+   "detail": "tabindex=-1 autocomplete=off"
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "invalid input is caught in the browser and nothing is sent",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "Turnstile widget renders and yields a token (test site key)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "valid submit reaches the live Edge Function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "server answer 200 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "server answer 400 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Some details need fixing. Check the highlighted fields and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "server answer 403 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"The spam check did not pass. Please complete it again and resend.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "server answer 429 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Too many attempts from your connection. Please wait an hour and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "server answer 500 shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Something went wrong on our side. Please try again later.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "server answer network error shows the right message (mocked)",
+   "status": "PASS",
+   "detail": "\"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "form subscribe",
+   "name": "honeypot field is hidden from people and sent to the server",
+   "status": "PASS",
+   "detail": "tabindex=-1 autocomplete=off"
+  },
+  {
+   "vp": 1440,
+   "area": "token /subscribe/confirm",
+   "name": "no token: button disabled with a message",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "token /subscribe/confirm",
+   "name": "opening the link sends nothing until the button is pressed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "token /subscribe/confirm",
+   "name": "bad token against the live function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "token /subscribe/confirm",
+   "name": "bad token (mocked 400) shows the right result",
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
+  },
+  {
+   "vp": 1440,
+   "area": "token /subscribe/confirm",
+   "name": "good token (mocked 200) shows the right result",
+   "status": "PASS",
+   "detail": "\"Done. You are on the list, and every email has a link to unsubscribe.\""
+  },
+  {
+   "vp": 1440,
+   "area": "token /unsubscribe",
+   "name": "no token: button disabled with a message",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "token /unsubscribe",
+   "name": "opening the link sends nothing until the button is pressed",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "token /unsubscribe",
+   "name": "bad token against the live function",
+   "status": "NOT TESTED",
+   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "token /unsubscribe",
+   "name": "bad token (mocked 400) shows the right result",
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
+  },
+  {
+   "vp": 1440,
+   "area": "token /unsubscribe",
+   "name": "good token (mocked 200) shows the right result",
+   "status": "PASS",
+   "detail": "\"You are unsubscribed. You will not get any more emails from uko.\""
+  },
+  {
+   "vp": 1440,
+   "area": "seo",
+   "name": "sitemap.xml lists only live pages and every URL works",
+   "status": "PASS",
+   "detail": "19 URLs; host uko.pages.dev"
+  },
+  {
+   "vp": 1440,
+   "area": "seo",
+   "name": "robots.txt disallows /admin and points at the sitemap",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "seo",
+   "name": "admin pages are noindex (meta and X-Robots-Tag)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "headers",
+   "name": "CSP and security headers present on HTML responses in the browser",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "unsigned visitor to /admin is sent to /admin/login",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "login page uses Turnstile; wrong password shows a generic error",
+   "status": "PASS",
+   "detail": "captcha token sent: true; \"Email or password is not right, or the spam check failed. Please try again.\""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "admin signs in with password + TOTP",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "session is a bearer token in localStorage, no auth cookie; REST calls carry Authorization",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "dashboard: stats and clicks chart render",
+   "status": "PASS",
+   "detail": "2 chart rows; messages 0; subscribers 0"
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "product create with image upload (admin)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "wrong file type is refused in the uploader",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "product edit + top pick rank (admin)",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "post create as draft with markdown XSS payloads and a product link",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "post publish then unpublish",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "post filter by status",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "categories: add, rename, delete",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "messages: list loads; mark handled",
+   "status": "NOT TESTED",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "subscribers: list and CSV export download",
+   "status": "PASS",
+   "detail": "uko-subscribers-2026-12-29.csv, 0 rows; 0 total, 0 confirmed"
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "settings: invalid tag refused in the form; valid save works",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "delete own e2e post and product through the UI",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "deleting a product leaves its uploaded image in storage (orphan check)",
+   "status": "FAIL",
+   "detail": "1 orphaned upload(s) after product delete (removed by the test)"
+  },
+  {
+   "vp": 1440,
+   "area": "admin",
+   "name": "sign out returns to login and /admin then needs sign-in again",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "author A signs in with password + TOTP",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "dashboard hides admin stats and admin-only nav; clicks refused",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "admin-only screens show no data and refuse writes",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "B's draft is not listed or editable; B's product is read only",
+   "status": "PASS",
+   "detail": "message: \"Not found, or you do not have access to it.\""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "author A creates, publishes and deletes own e2e post; top pick field hidden",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "sign out",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "cleanup",
+   "name": "no e2e- posts, products or categories left",
+   "status": "PASS",
+   "detail": ""
+  }
+ ],
+ "pageIssues": [
+  {
+   "vp": 375,
+   "path": "/",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/reviews",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/guides",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/about",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/contact",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/disclosure",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/privacy",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/subscribe/confirm",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/unsubscribe",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/no-such-page",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "csp": [],
+   "failed": [],
+   "bad": [
+    "404 http://localhost:4321/no-such-page"
+   ],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/reviews/sample-review-linen-shirt",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/reviews/sample-review-leather-tote",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/reviews/sample-review-white-trainer",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/guides/sample-guide-work-bags",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/guides/sample-guide-summer-hats",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/guides/sample-guide-everyday-watches",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/category/women",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/category/men",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/category/shoes",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/category/bags",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/category/jewellery-watches",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/category/sunglasses-hats",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/admin (admin)",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+   ],
+   "csp": [],
+   "failed": [
+    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/pcqnk/1x00000000000000000000AA/ligh net::ERR_ABORTED"
+   ],
+   "bad": [
+    "400 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/token?grant_type=password",
+    "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify",
+    "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify",
+    "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify",
+    "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify"
+   ],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/admin (author A)",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+   ],
+   "csp": [],
+   "failed": [],
+   "bad": [
+    "403 https://rpvxedvvqsmebphyjcsr.supabase.co/rest/v1/rpc/click_stats"
+   ],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 375,
+   "path": "/admin/login",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/reviews",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/guides",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/about",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/contact",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/disclosure",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/privacy",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/subscribe/confirm",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/unsubscribe",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/no-such-page",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "csp": [],
+   "failed": [],
+   "bad": [
+    "404 http://localhost:4321/no-such-page"
+   ],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/reviews/sample-review-linen-shirt",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/reviews/sample-review-leather-tote",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/reviews/sample-review-white-trainer",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/guides/sample-guide-work-bags",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/guides/sample-guide-summer-hats",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/guides/sample-guide-everyday-watches",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/category/women",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/category/men",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/category/shoes",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/category/bags",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/category/jewellery-watches",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/category/sunglasses-hats",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/admin (admin)",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+   ],
+   "csp": [],
+   "failed": [
+    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/0h46a/1x00000000000000000000AA/ligh net::ERR_ABORTED"
+   ],
+   "bad": [
+    "400 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/token?grant_type=password"
+   ],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/admin (author A)",
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+   ],
+   "csp": [],
+   "failed": [],
+   "bad": [
+    "403 https://rpvxedvvqsmebphyjcsr.supabase.co/rest/v1/rpc/click_stats"
+   ],
+   "hscroll": 0,
+   "axe": []
+  },
+  {
+   "vp": 1440,
+   "path": "/admin/login",
+   "consoleErrors": [],
+   "csp": [],
+   "failed": [],
+   "bad": [],
+   "hscroll": 0,
+   "axe": []
+  }
+ ]
+}

@@ -1,0 +1,548 @@
+== unit: sanitiser, CSV, JSON-LD
+TAP version 13
+# Subtest: markdown sanitiser strips scripts, handlers, javascript:/data: URLs, svg, iframe, style, forms
+ok 1 - markdown sanitiser strips scripts, handlers, javascript:/data: URLs, svg, iframe, style, forms
+  ---
+  duration_ms: 14.044065
+  type: 'test'
+  ...
+# Subtest: markdown links get rel=nofollow noopener noreferrer; http images dropped
+ok 2 - markdown links get rel=nofollow noopener noreferrer; http images dropped
+  ---
+  duration_ms: 0.49116
+  type: 'test'
+  ...
+# Subtest: CSV export neutralises formula injection and quotes every cell
+ok 3 - CSV export neutralises formula injection and quotes every cell
+  ---
+  duration_ms: 0.229193
+  type: 'test'
+  ...
+# Subtest: CSV: leading whitespace or full-width = before a formula
+ok 4 - CSV: leading whitespace or full-width = before a formula
+  ---
+  duration_ms: 0.10559
+  type: 'test'
+  ...
+# Subtest: JSON-LD escaping (PostPage.astro ld()) cannot close the script tag
+ok 5 - JSON-LD escaping (PostPage.astro ld()) cannot close the script tag
+  ---
+  duration_ms: 0.172335
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166.529739
+== live Supabase: RLS, storage, functions, auth
+TAP version 13
+# Subtest: functions reject a foreign Origin, a missing Origin and send no CORS allow header
+ok 1 - functions reject a foreign Origin, a missing Origin and send no CORS allow header
+  ---
+  duration_ms: 2303.877635
+  type: 'test'
+  ...
+# Subtest: allowed origin is accepted (needs ALLOWED_ORIGINS)
+ok 2 - allowed origin is accepted (needs ALLOWED_ORIGINS) # SKIP not tested: secrets not set (ALLOWED_ORIGINS missing, allowed origin also gets 403 origin)
+  ---
+  duration_ms: 46.707637
+  type: 'test'
+  ...
+# Subtest: method, content type, size and JSON checks
+ok 3 - method, content type, size and JSON checks # SKIP not tested: secrets not set (ALLOWED_ORIGINS missing, allowed origin also gets 403 origin)
+  ---
+  duration_ms: 0.165079
+  type: 'test'
+  ...
+# Subtest: server-side validation: contact and subscribe
+ok 4 - server-side validation: contact and subscribe # SKIP not tested: secrets not set (ALLOWED_ORIGINS missing, allowed origin also gets 403 origin)
+  ---
+  duration_ms: 0.107827
+  type: 'test'
+  ...
+# Subtest: confirm and unsubscribe reject bad tokens
+ok 5 - confirm and unsubscribe reject bad tokens # SKIP not tested: secrets not set (ALLOWED_ORIGINS missing, allowed origin also gets 403 origin)
+  ---
+  duration_ms: 0.108005
+  type: 'test'
+  ...
+# Subtest: captcha: missing Turnstile token is refused (403 captcha)
+ok 6 - captcha: missing Turnstile token is refused (403 captcha) # SKIP not tested: secrets not set (ALLOWED_ORIGINS missing, allowed origin also gets 403 origin)
+  ---
+  duration_ms: 0.060193
+  type: 'test'
+  ...
+# Subtest: honeypot answers 200 and the 6th request in an hour gets 429 (contact)
+ok 7 - honeypot answers 200 and the 6th request in an hour gets 429 (contact) # SKIP not tested: secrets not set (ALLOWED_ORIGINS missing, allowed origin also gets 403 origin)
+  ---
+  duration_ms: 0.171766
+  type: 'test'
+  ...
+# Subtest: Supabase Auth: public sign-up is closed
+not ok 8 - Supabase Auth: public sign-up is closed
+  ---
+  duration_ms: 365.042647
+  type: 'test'
+  location: '/home/user/data/tests/e2e/security/functions-auth.test.mjs:88:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    sign-up not disabled (got email_address_invalid); the .invalid address was only refused as undeliverable
+    + actual - expected
+    
+    + 'email_address_invalid'
+    - 'signup_disabled'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'signup_disabled'
+  actual: 'email_address_invalid'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/data/tests/e2e/security/functions-auth.test.mjs:94:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# signUp(e2e-signup-1798555815802@test.uko.invalid) -> error=email_address_invalid user=none
+# Subtest: Supabase Auth: password sign-in without a CAPTCHA token is refused (server-side Turnstile)
+not ok 9 - Supabase Auth: password sign-in without a CAPTCHA token is refused (server-side Turnstile)
+  ---
+  duration_ms: 232.183696
+  type: 'test'
+  location: '/home/user/data/tests/e2e/security/functions-auth.test.mjs:97:1'
+  failureType: 'testCodeFailure'
+  error: 'Auth CAPTCHA protection is off: login Turnstile is only enforced in the browser'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/data/tests/e2e/security/functions-auth.test.mjs:102:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# sign-in without captchaToken -> ACCEPTED
+# Subtest: Supabase Auth: wrong password gives a generic error (no user enumeration)
+ok 10 - Supabase Auth: wrong password gives a generic error (no user enumeration)
+  ---
+  duration_ms: 164.240308
+  type: 'test'
+  ...
+# Subtest: PostgREST ignores cookies: an auth cookie alone gives no access (bearer only)
+ok 11 - PostgREST ignores cookies: an auth cookie alone gives no access (bearer only)
+  ---
+  duration_ms: 120.36408
+  type: 'test'
+  ...
+# Subtest: anon: secret tables are refused (REST)
+ok 12 - anon: secret tables are refused (REST)
+  ---
+  duration_ms: 2623.892416
+  type: 'test'
+  ...
+# Subtest: anon: only live published posts; no drafts, no future posts, also via or= filters
+ok 13 - anon: only live published posts; no drafts, no future posts, also via or= filters
+  ---
+  duration_ms: 353.031059
+  type: 'test'
+  ...
+# Subtest: anon: embedded relations do not leak profiles, drafts or clicks
+ok 14 - anon: embedded relations do not leak profiles, drafts or clicks
+  ---
+  duration_ms: 369.94334
+  type: 'test'
+  ...
+# Subtest: anon: every write on every table is refused
+ok 15 - anon: every write on every table is refused
+  ---
+  duration_ms: 2028.402604
+  type: 'test'
+  ...
+# Subtest: anon: RPCs: click_stats and rate_limit_hit refused, record_click works and ignores unknown slugs
+ok 16 - anon: RPCs: click_stats and rate_limit_hit refused, record_click works and ignores unknown slugs
+  ---
+  duration_ms: 388.823691
+  type: 'test'
+  ...
+# Subtest: anon: private schema is not exposed; graphql is off
+ok 17 - anon: private schema is not exposed; graphql is off
+  ---
+  duration_ms: 98.787515
+  type: 'test'
+  ...
+# Subtest: PostgREST filter injection is parameterised (no SQL injection)
+ok 18 - PostgREST filter injection is parameterised (no SQL injection)
+  ---
+  duration_ms: 194.805658
+  type: 'test'
+  ...
+# Subtest: nobody (no profile): reads like anon, writes nothing
+ok 19 - nobody (no profile): reads like anon, writes nothing
+  ---
+  duration_ms: 771.906218
+  type: 'test'
+  ...
+# Subtest: author A at aal1: no staff access (drafts hidden, writes refused)
+ok 20 - author A at aal1: no staff access (drafts hidden, writes refused)
+  ---
+  duration_ms: 157.257847
+  type: 'test'
+  ...
+# Subtest: admin at aal1: no admin access
+ok 21 - admin at aal1: no admin access
+  ---
+  duration_ms: 230.455517
+  type: 'test'
+  ...
+# Subtest: author A cannot see B's draft (id, slug, or=, embed)
+ok 22 - author A cannot see B's draft (id, slug, or=, embed)
+  ---
+  duration_ms: 263.001353
+  type: 'test'
+  ...
+# Subtest: author A cannot change or delete B's posts, products or links
+ok 23 - author A cannot change or delete B's posts, products or links
+  ---
+  duration_ms: 569.144828
+  type: 'test'
+  ...
+# Subtest: author B cannot see A's draft (id, slug, or=, embed)
+ok 24 - author B cannot see A's draft (id, slug, or=, embed)
+  ---
+  duration_ms: 268.174541
+  type: 'test'
+  ...
+# Subtest: author B cannot change or delete A's posts, products or links
+ok 25 - author B cannot change or delete A's posts, products or links
+  ---
+  duration_ms: 548.539113
+  type: 'test'
+  ...
+# Subtest: mass assignment: author cannot set author_id, created_by, top_pick_rank, role, or another author
+ok 26 - mass assignment: author cannot set author_id, created_by, top_pick_rank, role, or another author
+  ---
+  duration_ms: 524.035307
+  type: 'test'
+  ...
+# Subtest: author: admin-only data and RPCs refused
+ok 27 - author: admin-only data and RPCs refused
+  ---
+  duration_ms: 479.834171
+  type: 'test'
+  ...
+# Subtest: admin (aal2): can read admin data and click_stats; settings tag injection is rejected by the database
+ok 28 - admin (aal2): can read admin data and click_stats; settings tag injection is rejected by the database
+  ---
+  duration_ms: 200.85551
+  type: 'test'
+  ...
+# Subtest: settings: tag and marketplace host injection rejected by the database (restored afterwards)
+not ok 29 - settings: tag and marketplace host injection rejected by the database (restored afterwards)
+  ---
+  duration_ms: 406.415806
+  type: 'test'
+  location: '/home/user/data/tests/e2e/security/rls.test.mjs:209:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    accepted: [{"marketplace_domain":"www.amazon.evil"},{"marketplace_domain":"www.amazon.evil.com"}]
+    + actual - expected
+    
+    + [
+    +   {
+    +     marketplace_domain: 'www.amazon.evil'
+    +   },
+    +   {
+    +     marketplace_domain: 'www.amazon.evil.com'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      marketplace_domain: 'www.amazon.evil'
+    1:
+      marketplace_domain: 'www.amazon.evil.com'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/data/tests/e2e/security/rls.test.mjs:222:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: products: ASIN and image_url checks reject injection
+ok 30 - products: ASIN and image_url checks reject injection
+  ---
+  duration_ms: 350.451206
+  type: 'test'
+  ...
+# Subtest: author A can upload a real PNG to own folder; public URL serves it with nosniff
+ok 31 - author A can upload a real PNG to own folder; public URL serves it with nosniff
+  ---
+  duration_ms: 6644.709058
+  type: 'test'
+  ...
+# Subtest: SVG upload is refused (by extension path rule and by mime)
+ok 32 - SVG upload is refused (by extension path rule and by mime)
+  ---
+  duration_ms: 299.139949
+  type: 'test'
+  ...
+# Subtest: content-type text/html is refused
+ok 33 - content-type text/html is refused
+  ---
+  duration_ms: 57.110284
+  type: 'test'
+  ...
+# Subtest: HTML bytes renamed .png with spoofed image/png: what is stored and how it is served
+ok 34 - HTML bytes renamed .png with spoofed image/png: what is stored and how it is served
+  ---
+  duration_ms: 464.770559
+  type: 'test'
+  ...
+# ACCEPTED spoofed upload; served as image/png, nosniff=null, csp=null
+# Subtest: file over 2 MB is refused
+ok 35 - file over 2 MB is refused
+  ---
+  duration_ms: 137.089076
+  type: 'test'
+  ...
+# Subtest: A cannot write into B's folder, into the root, or with a bad name
+ok 36 - A cannot write into B's folder, into the root, or with a bad name
+  ---
+  duration_ms: 1444.132832
+  type: 'test'
+  ...
+# Subtest: A cannot overwrite, move or delete B's file
+ok 37 - A cannot overwrite, move or delete B's file
+  ---
+  duration_ms: 2305.888448
+  type: 'test'
+  ...
+# Subtest: signed-out, no-profile and aal1 users cannot upload; anon cannot list
+ok 38 - signed-out, no-profile and aal1 users cannot upload; anon cannot list
+  ---
+  duration_ms: 790.336274
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 29
+# fail 3
+# cancelled 0
+# skipped 6
+# todo 0
+# duration_ms 27377.475366
+== build with sample data and start preview
+(node:31149) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31161) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+== headers (curl)
+PASS / HTTP/1.1 200 OK
+PASS /reviews HTTP/1.1 200 OK
+PASS /guides HTTP/1.1 200 OK
+PASS /about HTTP/1.1 200 OK
+PASS /contact HTTP/1.1 200 OK
+PASS /disclosure HTTP/1.1 200 OK
+PASS /privacy HTTP/1.1 200 OK
+PASS /subscribe/confirm HTTP/1.1 200 OK
+PASS /unsubscribe HTTP/1.1 200 OK
+PASS /no-such-page HTTP/1.1 404 Not Found
+PASS /sitemap.xml HTTP/1.1 200 OK
+PASS /robots.txt HTTP/1.1 200 OK
+PASS /admin HTTP/1.1 200 OK
+PASS /admin/login HTTP/1.1 200 OK
+PASS /favicon.svg HTTP/1.1 200 OK
+== browser: public pages, forms, live admin
+PASS       [375] public :: discovered pages :: 3 reviews, 3 guides, 6 categories
+PASS       [375] page :: /
+PASS       [375] page :: /reviews
+PASS       [375] page :: /guides
+PASS       [375] page :: /about
+PASS       [375] page :: /contact
+PASS       [375] page :: /disclosure
+PASS       [375] page :: /privacy
+PASS       [375] page :: /subscribe/confirm
+PASS       [375] page :: /unsubscribe
+PASS       [375] page :: /no-such-page
+PASS       [375] page :: /reviews/sample-review-linen-shirt
+PASS       [375] page :: /reviews/sample-review-leather-tote
+PASS       [375] page :: /reviews/sample-review-white-trainer
+PASS       [375] page :: /guides/sample-guide-work-bags
+PASS       [375] page :: /guides/sample-guide-summer-hats
+PASS       [375] page :: /guides/sample-guide-everyday-watches
+PASS       [375] page :: /category/women
+PASS       [375] page :: /category/men
+PASS       [375] page :: /category/shoes
+PASS       [375] page :: /category/bags
+PASS       [375] page :: /category/jewellery-watches
+PASS       [375] page :: /category/sunglasses-hats
+PASS       [375] public :: draft post returns 404
+PASS       [375] nav :: every header and footer link resolves :: 13 links
+PASS       [375] nav :: clicking each main nav link navigates
+PASS       [375] nav :: categories menu: keyboard open, Escape closes and returns focus, outside click closes
+PASS       [375] amazon :: every Amazon button: href, rel, target :: 20 buttons checked
+PASS       [375] amazon :: pressing a button opens Amazon in a new tab and fires record_click with keepalive, without blocking :: record_click body {"p_product_slug":"sample-linen-shirt","p_post_slug":"sample-review-linen-shirt"}
+FAIL       [375] amazon :: sticky phone bar: fixed at bottom on 375, hidden on 1440 :: last footer line hidden behind sticky bar
+PASS       [375] form contact :: invalid input is caught in the browser and nothing is sent
+PASS       [375] form contact :: Turnstile widget renders and yields a token (test site key)
+NOT TESTED [375] form contact :: valid submit reaches the live Edge Function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [375] form contact :: server answer 200 shows the right message (mocked) :: "Thanks, your message has been sent."
+PASS       [375] form contact :: server answer 400 shows the right message (mocked) :: "Some details need fixing. Check the highlighted fields and try again."
+PASS       [375] form contact :: server answer 403 shows the right message (mocked) :: "The spam check did not pass. Please complete it again and resend."
+PASS       [375] form contact :: server answer 429 shows the right message (mocked) :: "Too many attempts from your connection. Please wait an hour and try again."
+PASS       [375] form contact :: server answer 500 shows the right message (mocked) :: "Something went wrong on our side. Please try again later."
+PASS       [375] form contact :: server answer network error shows the right message (mocked) :: "Could not reach the server. Check your connection and try again."
+PASS       [375] form contact :: honeypot field is hidden from people and sent to the server :: tabindex=-1 autocomplete=off
+PASS       [375] form subscribe :: invalid input is caught in the browser and nothing is sent
+PASS       [375] form subscribe :: Turnstile widget renders and yields a token (test site key)
+NOT TESTED [375] form subscribe :: valid submit reaches the live Edge Function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [375] form subscribe :: server answer 200 shows the right message (mocked) :: "Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it."
+PASS       [375] form subscribe :: server answer 400 shows the right message (mocked) :: "Some details need fixing. Check the highlighted fields and try again."
+PASS       [375] form subscribe :: server answer 403 shows the right message (mocked) :: "The spam check did not pass. Please complete it again and resend."
+PASS       [375] form subscribe :: server answer 429 shows the right message (mocked) :: "Too many attempts from your connection. Please wait an hour and try again."
+PASS       [375] form subscribe :: server answer 500 shows the right message (mocked) :: "Something went wrong on our side. Please try again later."
+PASS       [375] form subscribe :: server answer network error shows the right message (mocked) :: "Could not reach the server. Check your connection and try again."
+PASS       [375] form subscribe :: honeypot field is hidden from people and sent to the server :: tabindex=-1 autocomplete=off
+PASS       [375] token /subscribe/confirm :: no token: button disabled with a message
+PASS       [375] token /subscribe/confirm :: opening the link sends nothing until the button is pressed
+NOT TESTED [375] token /subscribe/confirm :: bad token against the live function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [375] token /subscribe/confirm :: bad token (mocked 400) shows the right result :: "This link is not valid any more. It may have been used already or copied only in part."
+PASS       [375] token /subscribe/confirm :: good token (mocked 200) shows the right result :: "Done. You are on the list, and every email has a link to unsubscribe."
+PASS       [375] token /unsubscribe :: no token: button disabled with a message
+PASS       [375] token /unsubscribe :: opening the link sends nothing until the button is pressed
+NOT TESTED [375] token /unsubscribe :: bad token against the live function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [375] token /unsubscribe :: bad token (mocked 400) shows the right result :: "This link is not valid any more. It may have been used already or copied only in part."
+PASS       [375] token /unsubscribe :: good token (mocked 200) shows the right result :: "You are unsubscribed. You will not get any more emails from uko."
+PASS       [375] seo :: sitemap.xml lists only live pages and every URL works :: 19 URLs; host uko.pages.dev
+PASS       [375] seo :: robots.txt disallows /admin and points at the sitemap
+PASS       [375] seo :: admin pages are noindex (meta and X-Robots-Tag)
+PASS       [375] headers :: CSP and security headers present on HTML responses in the browser
+PASS       [375] admin :: unsigned visitor to /admin is sent to /admin/login
+PASS       [375] admin :: login page uses Turnstile; wrong password shows a generic error :: captcha token sent: true; "Email or password is not right, or the spam check failed. Please try again."
+PASS       [375] admin :: admin signs in with password + TOTP
+PASS       [375] admin :: session is a bearer token in localStorage, no auth cookie; REST calls carry Authorization
+PASS       [375] admin :: dashboard: stats and clicks chart render :: 2 chart rows; messages 0; subscribers 0
+PASS       [375] admin :: product create with image upload (admin)
+PASS       [375] admin :: wrong file type is refused in the uploader
+PASS       [375] admin :: product edit + top pick rank (admin)
+PASS       [375] admin :: post create as draft with markdown XSS payloads and a product link
+PASS       [375] admin :: post publish then unpublish
+PASS       [375] admin :: post filter by status
+PASS       [375] admin :: categories: add, rename, delete
+NOT TESTED [375] admin :: messages: list loads; mark handled
+PASS       [375] admin :: subscribers: list and CSV export download :: uko-subscribers-2026-12-29.csv, 0 rows; 0 total, 0 confirmed
+PASS       [375] admin :: settings: invalid tag refused in the form; valid save works
+PASS       [375] admin :: delete own e2e post and product through the UI
+FAIL       [375] admin :: deleting a product leaves its uploaded image in storage (orphan check) :: 1 orphaned upload(s) after product delete (removed by the test)
+PASS       [375] admin :: sign out returns to login and /admin then needs sign-in again
+PASS       [375] author A :: author A signs in with password + TOTP
+PASS       [375] author A :: dashboard hides admin stats and admin-only nav; clicks refused
+PASS       [375] author A :: admin-only screens show no data and refuse writes
+PASS       [375] author A :: B's draft is not listed or editable; B's product is read only :: message: "Not found, or you do not have access to it."
+PASS       [375] author A :: author A creates, publishes and deletes own e2e post; top pick field hidden
+PASS       [375] author A :: sign out
+PASS       [375] cleanup :: no e2e- posts, products or categories left
+PASS       [1440] public :: discovered pages :: 3 reviews, 3 guides, 6 categories
+PASS       [1440] page :: /
+PASS       [1440] page :: /reviews
+PASS       [1440] page :: /guides
+PASS       [1440] page :: /about
+PASS       [1440] page :: /contact
+PASS       [1440] page :: /disclosure
+PASS       [1440] page :: /privacy
+PASS       [1440] page :: /subscribe/confirm
+PASS       [1440] page :: /unsubscribe
+PASS       [1440] page :: /no-such-page
+PASS       [1440] page :: /reviews/sample-review-linen-shirt
+PASS       [1440] page :: /reviews/sample-review-leather-tote
+PASS       [1440] page :: /reviews/sample-review-white-trainer
+PASS       [1440] page :: /guides/sample-guide-work-bags
+PASS       [1440] page :: /guides/sample-guide-summer-hats
+PASS       [1440] page :: /guides/sample-guide-everyday-watches
+PASS       [1440] page :: /category/women
+PASS       [1440] page :: /category/men
+PASS       [1440] page :: /category/shoes
+PASS       [1440] page :: /category/bags
+PASS       [1440] page :: /category/jewellery-watches
+PASS       [1440] page :: /category/sunglasses-hats
+PASS       [1440] public :: draft post returns 404
+PASS       [1440] nav :: every header and footer link resolves :: 13 links
+PASS       [1440] nav :: clicking each main nav link navigates
+PASS       [1440] nav :: categories menu: keyboard open, Escape closes and returns focus, outside click closes
+PASS       [1440] amazon :: every Amazon button: href, rel, target :: 20 buttons checked
+PASS       [1440] amazon :: pressing a button opens Amazon in a new tab and fires record_click with keepalive, without blocking :: record_click body {"p_product_slug":"sample-linen-shirt","p_post_slug":"sample-review-linen-shirt"}
+PASS       [1440] amazon :: sticky phone bar: fixed at bottom on 375, hidden on 1440
+PASS       [1440] form contact :: invalid input is caught in the browser and nothing is sent
+PASS       [1440] form contact :: Turnstile widget renders and yields a token (test site key)
+NOT TESTED [1440] form contact :: valid submit reaches the live Edge Function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [1440] form contact :: server answer 200 shows the right message (mocked) :: "Thanks, your message has been sent."
+PASS       [1440] form contact :: server answer 400 shows the right message (mocked) :: "Some details need fixing. Check the highlighted fields and try again."
+PASS       [1440] form contact :: server answer 403 shows the right message (mocked) :: "The spam check did not pass. Please complete it again and resend."
+PASS       [1440] form contact :: server answer 429 shows the right message (mocked) :: "Too many attempts from your connection. Please wait an hour and try again."
+PASS       [1440] form contact :: server answer 500 shows the right message (mocked) :: "Something went wrong on our side. Please try again later."
+PASS       [1440] form contact :: server answer network error shows the right message (mocked) :: "Could not reach the server. Check your connection and try again."
+PASS       [1440] form contact :: honeypot field is hidden from people and sent to the server :: tabindex=-1 autocomplete=off
+PASS       [1440] form subscribe :: invalid input is caught in the browser and nothing is sent
+PASS       [1440] form subscribe :: Turnstile widget renders and yields a token (test site key)
+NOT TESTED [1440] form subscribe :: valid submit reaches the live Edge Function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [1440] form subscribe :: server answer 200 shows the right message (mocked) :: "Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it."
+PASS       [1440] form subscribe :: server answer 400 shows the right message (mocked) :: "Some details need fixing. Check the highlighted fields and try again."
+PASS       [1440] form subscribe :: server answer 403 shows the right message (mocked) :: "The spam check did not pass. Please complete it again and resend."
+PASS       [1440] form subscribe :: server answer 429 shows the right message (mocked) :: "Too many attempts from your connection. Please wait an hour and try again."
+PASS       [1440] form subscribe :: server answer 500 shows the right message (mocked) :: "Something went wrong on our side. Please try again later."
+PASS       [1440] form subscribe :: server answer network error shows the right message (mocked) :: "Could not reach the server. Check your connection and try again."
+PASS       [1440] form subscribe :: honeypot field is hidden from people and sent to the server :: tabindex=-1 autocomplete=off
+PASS       [1440] token /subscribe/confirm :: no token: button disabled with a message
+PASS       [1440] token /subscribe/confirm :: opening the link sends nothing until the button is pressed
+NOT TESTED [1440] token /subscribe/confirm :: bad token against the live function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [1440] token /subscribe/confirm :: bad token (mocked 400) shows the right result :: "This link is not valid any more. It may have been used already or copied only in part."
+PASS       [1440] token /subscribe/confirm :: good token (mocked 200) shows the right result :: "Done. You are on the list, and every email has a link to unsubscribe."
+PASS       [1440] token /unsubscribe :: no token: button disabled with a message
+PASS       [1440] token /unsubscribe :: opening the link sends nothing until the button is pressed
+NOT TESTED [1440] token /unsubscribe :: bad token against the live function :: NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: "Could not reach the server. Check you
+PASS       [1440] token /unsubscribe :: bad token (mocked 400) shows the right result :: "This link is not valid any more. It may have been used already or copied only in part."
+PASS       [1440] token /unsubscribe :: good token (mocked 200) shows the right result :: "You are unsubscribed. You will not get any more emails from uko."
+PASS       [1440] seo :: sitemap.xml lists only live pages and every URL works :: 19 URLs; host uko.pages.dev
+PASS       [1440] seo :: robots.txt disallows /admin and points at the sitemap
+PASS       [1440] seo :: admin pages are noindex (meta and X-Robots-Tag)
+PASS       [1440] headers :: CSP and security headers present on HTML responses in the browser
+PASS       [1440] admin :: unsigned visitor to /admin is sent to /admin/login
+PASS       [1440] admin :: login page uses Turnstile; wrong password shows a generic error :: captcha token sent: true; "Email or password is not right, or the spam check failed. Please try again."
+PASS       [1440] admin :: admin signs in with password + TOTP
+PASS       [1440] admin :: session is a bearer token in localStorage, no auth cookie; REST calls carry Authorization
+PASS       [1440] admin :: dashboard: stats and clicks chart render :: 2 chart rows; messages 0; subscribers 0
+PASS       [1440] admin :: product create with image upload (admin)
+PASS       [1440] admin :: wrong file type is refused in the uploader
+PASS       [1440] admin :: product edit + top pick rank (admin)
+PASS       [1440] admin :: post create as draft with markdown XSS payloads and a product link
+PASS       [1440] admin :: post publish then unpublish
+PASS       [1440] admin :: post filter by status
+PASS       [1440] admin :: categories: add, rename, delete
+NOT TESTED [1440] admin :: messages: list loads; mark handled
+PASS       [1440] admin :: subscribers: list and CSV export download :: uko-subscribers-2026-12-29.csv, 0 rows; 0 total, 0 confirmed
+PASS       [1440] admin :: settings: invalid tag refused in the form; valid save works
+PASS       [1440] admin :: delete own e2e post and product through the UI
+FAIL       [1440] admin :: deleting a product leaves its uploaded image in storage (orphan check) :: 1 orphaned upload(s) after product delete (removed by the test)
+PASS       [1440] admin :: sign out returns to login and /admin then needs sign-in again
+PASS       [1440] author A :: author A signs in with password + TOTP
+PASS       [1440] author A :: dashboard hides admin stats and admin-only nav; clicks refused
+PASS       [1440] author A :: admin-only screens show no data and refuse writes
+PASS       [1440] author A :: B's draft is not listed or editable; B's product is read only :: message: "Not found, or you do not have access to it."
+PASS       [1440] author A :: author A creates, publishes and deletes own e2e post; top pick field hidden
+PASS       [1440] author A :: sign out
+PASS       [1440] cleanup :: no e2e- posts, products or categories left
+
+178 checks: 165 pass, 3 fail, 10 not tested
+EXIT 1
