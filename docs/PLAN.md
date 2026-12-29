@@ -4,10 +4,24 @@ Status: **waiting for your approval**
 
 ## 0. What I assumed from your answers
 
-- **Business:** an affiliate content site. You publish honest reviews, "best of" guides and comparisons, and you earn a commission when a visitor clicks through and buys from the shop.
-- **Main visitor action:** click a product's "Check price at [shop]" button. The second action is joining the email list.
-- **Niche, site name, your name and bio:** [NEEDED]. I'll build with neutral placeholders until you give me these.
+- **Business:** an Amazon Associates site for **clothing and accessories**. It publishes reviews, "best of" guides and style picks, and earns a commission on qualifying Amazon purchases.
+- **Main visitor action:** click "Check price on Amazon". The second action is joining the email list.
+- **Marketplace:** amazon.com (US) by default. Tell me if it's another one, such as amazon.co.uk.
+- **Starting categories:** Women, Men, Shoes, Bags, Jewellery & Watches, Sunglasses & Hats.
+- **Site name, your name and bio, Associates tracking ID:** [NEEDED]. You'll enter the tracking ID yourself in the admin area.
 - **Budget:** free only. That means $0 a month, with no paid domain unless you approve one later.
+
+## 0b. Amazon Associates rules this plan follows
+
+| Rule | What the site does |
+|---|---|
+| The exact disclosure "As an Amazon Associate I earn from qualifying purchases." must appear | It appears in the footer of every page and near the top of every review and guide |
+| Links must clearly go to Amazon and must not be cloaked | Buttons are plain `amazon.com/dp/ASIN?tag=...` links labelled "on Amazon". The `/go/` redirect is **dropped**. Clicks are counted with a small background call (`record_click`) when the button is pressed |
+| Prices can't be shown unless they come from Amazon's API | No prices are shown. Buttons say "Check price on Amazon" |
+| Amazon product images can't be copied onto your own server | Use Amazon's SiteStripe image links, or your own photos uploaded in the admin area |
+| Amazon customer reviews and star ratings can't be copied | Only your own verdict is shown |
+| No affiliate links in emails | Newsletter emails link to your site's pages, never to Amazon |
+| The account closes if there are fewer than 3 qualifying sales in the first 180 days | Noted in the handover |
 
 ## 1. Sitemap
 
@@ -30,7 +44,6 @@ Public pages:
 | Not found | `/404` | Error page |
 
 Not pages:
-- `/go/[slug]` records a click and then redirects to the shop.
 - `sitemap.xml` and `robots.txt` are generated.
 
 Admin area. These pages are for staff only, need two-step sign-in, and are hidden from search:
@@ -55,9 +68,10 @@ Visitors never create accounts. That removes a whole class of risk.
 
 1. Reviews and guides, written in Markdown, with a draft and publish workflow.
 2. Product cards and comparison tables:
-   - every button labelled "Check price at [shop]";
+   - your verdict, pros and cons, and a fit note (for example "runs small, size up");
+   - every button labelled "Check price on Amazon";
    - every link marked `rel="sponsored nofollow noopener"`.
-3. Click tracking through `/go/[slug]`, so you can see which products and pages earn. No personal data is stored about the clicker: only the time, the product, the page and the country.
+3. Click counting when a visitor presses an Amazon button, so you can see which products and pages earn. No personal data is stored about the clicker: only the time, the product and the page.
 4. An affiliate disclosure near the top of every review and guide, plus the full `/disclosure` page.
 5. An email list:
    - double opt-in, so a person must confirm by email before they're added;
@@ -71,6 +85,18 @@ Visitors never create accounts. That removes a whole class of risk.
    - structured data (Article, and Product/Review only where a real review exists);
    - fast pages with no heavy scripts.
 9. No payments. Affiliate sites don't take money directly, so the payments security item will be marked "not applicable".
+
+## 2b. Design direction
+
+- **Feel:** an editorial fashion magazine. It should be calm, image-led and trustworthy, not a discount banner site.
+- **Colours:** warm off-white background, near-black text, and one accent (deep terracotta) used only for the Amazon buttons and links.
+- **Type:** a self-hosted serif for headings (for example Fraunces) and the system sans-serif for body text. Self-hosting keeps the site fast and the content security policy strict.
+- **Layout:**
+  - large product images;
+  - 2 columns of product cards on phones, 4 on desktop;
+  - the disclosure is visible without scrolling on every review;
+  - a sticky "Check price on Amazon" button on phones.
+- **Animation:** none beyond subtle hover states. There are no charts on public pages. The admin dashboard has one simple bar chart of clicks, built following the dataviz skill.
 
 ## 3. Technology (one platform: Supabase)
 
@@ -94,7 +120,7 @@ Both builders must follow `docs/CONTRACT.md` and must not change it themselves. 
   - validates every field;
   - applies a rate limit;
   - checks the request's `Origin` header.
-- Clicks go through the database function `record_click(slug)`. It records the click and returns the shop URL, and it accepts only known links. That means no open redirect.
+- When a visitor presses an Amazon button, the page makes a background call to the database function `record_click(product_slug, post_slug)`, which counts the click. The link itself is a normal Amazon link built on the server from the ASIN and your tracking ID, and only `amazon.*` hosts are allowed.
 
 ## 4. Database outline
 
@@ -102,10 +128,11 @@ Both builders must follow `docs/CONTRACT.md` and must not change it themselves. 
 |---|---|---|---|
 | `profiles` | id (the user), display name, role | the owner and admin | admin |
 | `categories` | name, slug | everyone | admin |
-| `products` | name, slug, shop name, affiliate URL, image, pros, cons, created by | everyone | the author who created it, and admin |
+| `settings` | Amazon tracking ID, marketplace | everyone | admin |
+| `products` | name, slug, ASIN, image (SiteStripe URL or upload), pros, cons, fit note, created by | everyone | the author who created it, and admin |
 | `posts` | author, title, slug, type (review or guide), body, excerpt, category, status, published date, SEO fields | everyone if published; drafts only to their author and admin | the author of the post, and admin |
 | `post_products` | post, product, position, short note | follows the post | follows the post |
-| `clicks` | product, post, time, country | admin | the database function only |
+| `clicks` | product, post, time | admin | the database function only |
 | `subscribers` | email, status, token hash, consent time, confirmed time | admin | Edge Functions only |
 | `messages` | name, email, message, time, handled | admin | Edge Functions only (admin can mark as handled) |
 | `rate_limits` | hashed key, window, count | nobody | Edge Functions only |
@@ -166,3 +193,4 @@ Limits to know about:
 - Multiple languages.
 - A/B testing of buttons.
 - Newsletter campaign sending.
+- Live prices through Amazon's Product Advertising API (only available after you've made 3 sales).
