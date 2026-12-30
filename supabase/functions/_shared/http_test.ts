@@ -1,5 +1,5 @@
 // Run: deno test supabase/functions/_shared/http_test.ts
-import { assertEquals } from 'jsr:@std/assert@1';
+import { assertEquals } from 'jsr:@std/assert@1.0.19';
 import { email, ipBucket, text, token } from './http.ts';
 
 Deno.test('ipBucket groups IPv4 by /24 and IPv6 by /64', () => {

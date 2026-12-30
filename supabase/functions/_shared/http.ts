@@ -1,6 +1,6 @@
 // Shared guard rails for uko's public Edge Functions.
 // Order in every function: origin -> method -> content type -> size -> JSON -> validate -> rate limit -> honeypot -> captcha.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 const MAX_BODY = 10 * 1024;
 

@@ -105,6 +105,17 @@ test('record_click counts known slugs for anon and ignores unknown ones', async 
   assert.equal(last.post_id, null);
 });
 
+test('record_click ignores floods of the same product from one network', async () => {
+  const count = async () => (await admin.from('clicks').select('*', { count: 'exact', head: true })
+    .eq('product_id', 'b0000000-0000-4000-8000-000000000006')).count;
+  const before = await count();
+  for (let i = 0; i < 9; i++) {
+    assert.ifError((await anon.rpc('record_click', { p_product_slug: 'test-bucket-hat', p_post_slug: null })).error);
+  }
+  const added = (await count()) - before;
+  assert.ok(added <= 5, `added ${added}`);
+});
+
 test('click_stats works for admin aal2 and clamps p_days', async () => {
   for (const d of [30, 0, -5, 100000]) {
     const { data, error } = await admin.rpc('click_stats', { p_days: d });
@@ -206,6 +217,19 @@ test('database rejects bad ASIN, slug and tag values', async () => {
   assert.ok((await A.from('products').insert({ slug: 'Bad Slug!', name: 'x', brand: 'x', asin: 'B0TEST0097', category_id: cat.id })).error);
   assert.ok((await admin.from('settings').update({ marketplace_domain: 'evil.example.com' }).eq('id', 1).select()).error);
   assert.ok((await admin.from('settings').update({ amazon_tag: 'x"><script>' }).eq('id', 1).select()).error);
+});
+
+test('marketplace_domain only accepts real Amazon marketplaces', async (t) => {
+  t.after(() => admin.from('settings').update({ marketplace_domain: 'www.amazon.com' }).eq('id', 1));
+  for (const bad of ['www.amazon.evil', 'www.amazon.evil.com', 'www.amazon.co.uk.evil.com', 'amazon.com']) {
+    assert.ok((await admin.from('settings').update({ marketplace_domain: bad }).eq('id', 1).select()).error, bad);
+  }
+  for (const good of ['www.amazon.co.uk', 'www.amazon.com.au', 'www.amazon.com']) {
+    const r = await admin.from('settings').update({ marketplace_domain: good }).eq('id', 1).select();
+    assert.ifError(r.error);
+    const p = (await anon.from('public_products').select('amazon_url').limit(1)).data[0];
+    assert.ok(p.amazon_url.startsWith(`https://${good}/dp/`), good);
+  }
 });
 
 // ---------- admin ----------
