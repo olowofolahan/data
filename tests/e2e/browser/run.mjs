@@ -270,8 +270,9 @@ async function formTests(ctx, vp) {
     };
     const submit = () => f.locator('button[type=submit]').click();
     const statusText = async () => (await f.locator(fn === 'contact' ? '#c-status' : '#signup-status').textContent())?.trim();
+    // Cloudflare's test key always returns the same dummy token, so a stale token can't be told apart from a fresh one.
+    // Each check below therefore reloads the page and waits for a freshly rendered widget.
     const waitToken = async () => p.waitForFunction((sel) => document.querySelector(`${sel} [name=cf-turnstile-response]`)?.value, formSel, { timeout: 20000 });
-
     await check(vp, area, 'invalid input is caught in the browser and nothing is sent', async () => {
       await fill(fn === 'contact' ? { name: '', email: 'not-an-email', message: 'short' } : { email: 'not-an-email', consent: false });
       await submit(); await p.waitForTimeout(400);
@@ -291,12 +292,14 @@ async function formTests(ctx, vp) {
       await p.waitForTimeout(300);
       const msg = await statusText();
       if (out.blocked) return `NOT TESTED live: secrets not set (${out.why}). Shown: "${msg}"`;
+      if (out.status === 429) return `NOT TESTED live this run: network's hourly quota already used (by the rate-limit test); 429 shown as "${msg}"`;
       assert(out.status === 200, `status ${out.status} ${JSON.stringify(out.json)}; shown "${msg}"`);
       return `200; shown "${msg}"`;
     });
     // Mocked server responses for the error paths
-    for (const [code, body, expect] of [[200, { ok: true }, /Thanks/], [400, { ok: false, error: 'validation', fields: fn === 'contact' ? { email: 'x' } : { email: 'x' } }, /fixing/], [403, { error: 'captcha' }, /spam check/], [429, { error: 'rate_limited' }, /Too many/], [500, { error: 'server' }, /went wrong/], [0, null, /Could not reach/]]) {
+    for (const [code, body, expect] of [[200, { ok: true }, /Thanks/], [400, { ok: false, error: 'validation', fields: fn === 'contact' ? { email: 'x' } : { email: 'x' } }, /fixing/], [403, { error: 'captcha' }, /did not pass/], [429, { error: 'rate_limited' }, /Too many/], [500, { error: 'server' }, /went wrong/], [0, null, /Could not send right now/]]) {
       await check(vp, area, `server answer ${code || 'network error'} shows the right message (mocked)`, async () => {
+        await p.goto(SITE + path);
         await p.route(fnUrl, (r) => (code ? r.fulfill({ status: code, contentType: 'application/json', body: JSON.stringify(body), headers: { 'access-control-allow-origin': SITE } }) : r.abort()));
         await waitToken();
         await fill(valid);
@@ -314,6 +317,7 @@ async function formTests(ctx, vp) {
       const tab = await hp.getAttribute('tabindex');
       const ac = await hp.getAttribute('autocomplete');
       assert(!vis, 'honeypot visible');
+      await p.goto(SITE + path);
       await p.route(fnUrl, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}', headers: { 'access-control-allow-origin': SITE } }));
       await hp.evaluate((el) => { el.value = 'http://spam.example'; });
       await waitToken(); await fill(valid); calls.length = 0; await submit(); await p.waitForTimeout(600);
@@ -601,13 +605,15 @@ async function adminTests(browser, vp) {
   // ---------- author A ----------
   const pa = await ctx.newPage();
   const wa = watch(pa);
+  const aStats = []; pa.on('request', (r) => { if (r.url().includes('/rpc/click_stats')) aStats.push(r.url()); });
   pa.on('dialog', (d) => d.accept());
   await check(vp, 'author A', 'author A signs in with password + TOTP', () => login(pa, 'a', vp));
-  await check(vp, 'author A', 'dashboard hides admin stats and admin-only nav; clicks refused', async () => {
+  await check(vp, 'author A', 'dashboard hides admin stats and admin-only nav; no click_stats call', async () => {
     await pa.waitForFunction(() => document.querySelector('#chart-status')?.textContent);
     assert(/admins only/.test(await pa.locator('#chart-status').textContent()), 'chart message');
     const nav = await pa.locator('nav[aria-label=Admin] li:not([hidden]) a').allTextContents();
     assert(!nav.some((n) => ['Settings', 'Subscribers', 'Messages', 'Categories'].includes(n)), nav.join(','));
+    assert(aStats.length === 0, 'author dashboard still calls click_stats');
   });
   await audit(pa, wa, vp, '/admin (author A)');
   await check(vp, 'author A', 'admin-only screens show no data and refuse writes', async () => {
@@ -651,6 +657,46 @@ async function adminTests(browser, vp) {
     await pa.click('#post-form button[type=submit]');
     assert((await notice(pa)) === 'Saved.', 'not saved');
     await pa.click('#delete'); await pa.waitForURL(`${SITE}/admin/posts`);
+  });
+  await check(vp, 'author A', 'upload, replace and delete images as author A; no orphans left; HTML renamed .png refused', async () => {
+    const listMine = async () => ((await (await client('a')).storage.from('images').list(IDS.a)).data ?? []).map((f) => `${IDS.a}/${f.name}`);
+    const before = await listMine();
+    await pa.goto(`${SITE}/admin/products/edit`); await pa.waitForSelector('#save:not([disabled])');
+    // HTML bytes with a .png name and image/png type
+    await pa.setInputFiles('#img-file', { name: 'evil.png', mimeType: 'image/png', buffer: Buffer.from('<!doctype html><script>alert(1)</script>') });
+    const m = await notice(pa, '#img-file-error');
+    assert(/JPEG, PNG or WebP/.test(m), `HTML-as-png not refused: "${m}"`);
+    assert((await listMine()).length === before.length, 'HTML-as-png reached storage');
+    await pa.waitForFunction(() => document.querySelectorAll('#x-category option').length > 1);
+    await pa.fill('#x-name', `e2e-a-product-${stamp}`); await pa.fill('#x-brand', 'e2e'); await pa.fill('#x-slug', `e2e-a-product-${stamp}`);
+    await pa.fill('#x-asin', 'B0E2EA' + stamp.slice(-4).toUpperCase().padStart(4, '0')); await pa.selectOption('#x-category', { index: 1 }); await pa.fill('#x-verdict', 'e2e');
+    const up = async () => { await pa.evaluate(() => { document.querySelector('#img-path').value = document.querySelector('#img-path').value; }); const prev = await pa.inputValue('#img-path'); await pa.setInputFiles('#img-file', { name: 'e2e.png', mimeType: 'image/png', buffer: PNG }); await pa.waitForFunction((p) => { const v = document.querySelector('#img-path').value; return v && v !== p; }, prev, { timeout: 15000 }); return pa.inputValue('#img-path'); };
+    const p1 = await up();
+    const p2 = await up(); // replace before saving: p1 must go
+    await pa.fill('#img-alt', 'e2e alt');
+    await pa.click('#save'); assert((await notice(pa)) === 'Saved.', 'not saved');
+    await pa.waitForTimeout(1000);
+    let files = await listMine();
+    assert(!files.includes(p1), 'replaced unsaved upload left in storage');
+    assert(files.includes(p2), 'saved upload missing');
+    // replace after saving: p2 must go after the next save
+    await pa.evaluate(() => { document.querySelector('#status').textContent = ''; });
+    const p3 = await up(); await pa.click('#save'); assert((await notice(pa)) === 'Saved.', 'second save failed');
+    await pa.waitForTimeout(1000);
+    files = await listMine();
+    assert(!files.includes(p2) && files.includes(p3), `after replace+save: p2 left=${files.includes(p2)} p3=${files.includes(p3)}`);
+    await pa.click('#delete'); await pa.waitForURL(`${SITE}/admin/products`); await pa.waitForTimeout(1000);
+    files = await listMine();
+    const orphans = files.filter((f) => !before.includes(f));
+    if (orphans.length) await (await client('a')).storage.from('images').remove(orphans);
+    assert(!orphans.length, `${orphans.length} orphan(s) after delete (removed by the test)`);
+  });
+  await check(vp, 'author A', 'Save is disabled in the served HTML until the page script has loaded', async () => {
+    const html = await (await pa.request.get(`${SITE}/admin/posts/edit`)).text();
+    assert(/<button[^>]*id="save"[^>]*disabled/.test(html) || /<button[^>]*disabled[^>]*id="save"/.test(html), 'Save not disabled in HTML');
+    const html2 = await (await pa.request.get(`${SITE}/admin/products/edit`)).text();
+    assert(/id="save"[^>]*disabled|disabled[^>]*id="save"/.test(html2), 'product Save not disabled in HTML');
+    await pa.goto(`${SITE}/admin/posts/edit`); await pa.waitForSelector('#save:not([disabled])', { timeout: 15000 });
   });
   await check(vp, 'author A', 'sign out', async () => { await pa.click('#sign-out'); await pa.waitForURL(`${SITE}/admin/login`); });
   await pa.close();

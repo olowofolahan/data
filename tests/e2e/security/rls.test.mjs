@@ -233,3 +233,15 @@ test('products: ASIN and image_url checks reject injection', async () => {
   if (!p.error) created.push(['a', 'posts', p.data[0].id]);
   assert.ok(p.error, 'hero javascript: accepted');
 });
+
+test('record_click flood limit: at most 5 counted per product per minute per network', async () => {
+  const ad = await client('admin');
+  const { data: prod } = await ad.from('products').select('id').eq('slug', 'author-a-product').single();
+  const count = async () => (await ad.from('clicks').select('id', { count: 'exact', head: true }).eq('product_id', prod.id)).count;
+  const before = await count();
+  const st = [];
+  for (let i = 0; i < 12; i++) st.push((await rest('/rest/v1/rpc/record_click', { method: 'POST', body: { p_product_slug: 'author-a-product', p_post_slug: null } })).status);
+  const added = (await count()) - before;
+  assert.ok(st.every((x) => x === 204), `statuses ${st}`);
+  assert.ok(added <= 5, `12 calls added ${added} clicks`);
+});

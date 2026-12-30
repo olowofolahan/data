@@ -19,7 +19,7 @@ const good = { name: 'e2e tester', email: 'e2e@test.uko.invalid', message: 'e2e 
 test('functions reject a foreign Origin, a missing Origin and send no CORS allow header', async () => {
   for (const fn of FNS) {
     for (const origin of ['https://evil.example', 'null', '']) {
-      const r = await callFn(fn, good, { origin: origin || undefined });
+      const r = await callFn(fn, good, { origin: origin || false }); // false = send no Origin header
       assert.equal(r.status, 403, `${fn} ${origin}: ${r.status}`);
       assert.equal(r.json?.error, 'origin');
       assert.equal(r.headers.get('access-control-allow-origin'), null);

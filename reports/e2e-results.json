@@ -1,5 +1,5 @@
 {
- "when": "2026-12-29T14:56:32.980Z",
+ "when": "2026-12-30T01:14:19.739Z",
  "site": "http://localhost:4321",
  "results": [
   {
@@ -209,8 +209,8 @@
    "vp": 375,
    "area": "amazon",
    "name": "sticky phone bar: fixed at bottom on 375, hidden on 1440",
-   "status": "FAIL",
-   "detail": "last footer line hidden behind sticky bar"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "vp": 375,
@@ -231,7 +231,7 @@
    "area": "form contact",
    "name": "valid submit reaches the live Edge Function",
    "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "detail": "NOT TESTED live this run: network's hourly quota already used (by the rate-limit test); 429 shown as \"Too many attempts from your connection. Please wait an hour and try again.\""
   },
   {
    "vp": 375,
@@ -273,7 +273,7 @@
    "area": "form contact",
    "name": "server answer network error shows the right message (mocked)",
    "status": "PASS",
-   "detail": "\"Could not reach the server. Check your connection and try again.\""
+   "detail": "\"Could not send right now. Please try again later.\""
   },
   {
    "vp": 375,
@@ -300,15 +300,15 @@
    "vp": 375,
    "area": "form subscribe",
    "name": "valid submit reaches the live Edge Function",
-   "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "status": "PASS",
+   "detail": "200; shown \"Thanks, you're on the list. We'll email you to confirm your address once the newsletter starts.\""
   },
   {
    "vp": 375,
    "area": "form subscribe",
    "name": "server answer 200 shows the right message (mocked)",
    "status": "PASS",
-   "detail": "\"Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it.\""
+   "detail": "\"Thanks, you're on the list. We'll email you to confirm your address once the newsletter starts.\""
   },
   {
    "vp": 375,
@@ -343,7 +343,7 @@
    "area": "form subscribe",
    "name": "server answer network error shows the right message (mocked)",
    "status": "PASS",
-   "detail": "\"Could not reach the server. Check your connection and try again.\""
+   "detail": "\"Could not send right now. Please try again later.\""
   },
   {
    "vp": 375,
@@ -370,8 +370,8 @@
    "vp": 375,
    "area": "token /subscribe/confirm",
    "name": "bad token against the live function",
-   "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
   },
   {
    "vp": 375,
@@ -405,8 +405,8 @@
    "vp": 375,
    "area": "token /unsubscribe",
    "name": "bad token against the live function",
-   "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
   },
   {
    "vp": 375,
@@ -483,7 +483,7 @@
    "area": "admin",
    "name": "dashboard: stats and clicks chart render",
    "status": "PASS",
-   "detail": "2 chart rows; messages 0; subscribers 0"
+   "detail": "3 chart rows; messages 2; subscribers 1"
   },
   {
    "vp": 375,
@@ -538,7 +538,7 @@
    "vp": 375,
    "area": "admin",
    "name": "messages: list loads; mark handled",
-   "status": "NOT TESTED",
+   "status": "PASS",
    "detail": ""
   },
   {
@@ -546,7 +546,7 @@
    "area": "admin",
    "name": "subscribers: list and CSV export download",
    "status": "PASS",
-   "detail": "uko-subscribers-2026-12-29.csv, 0 rows; 0 total, 0 confirmed"
+   "detail": "uko-subscribers-2026-12-30.csv, 1 rows; 1 total, 0 confirmed"
   },
   {
    "vp": 375,
@@ -566,8 +566,8 @@
    "vp": 375,
    "area": "admin",
    "name": "deleting a product leaves its uploaded image in storage (orphan check)",
-   "status": "FAIL",
-   "detail": "1 orphaned upload(s) after product delete (removed by the test)"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "vp": 375,
@@ -586,7 +586,7 @@
   {
    "vp": 375,
    "area": "author A",
-   "name": "dashboard hides admin stats and admin-only nav; clicks refused",
+   "name": "dashboard hides admin stats and admin-only nav; no click_stats call",
    "status": "PASS",
    "detail": ""
   },
@@ -608,6 +608,20 @@
    "vp": 375,
    "area": "author A",
    "name": "author A creates, publishes and deletes own e2e post; top pick field hidden",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "upload, replace and delete images as author A; no orphans left; HTML renamed .png refused",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 375,
+   "area": "author A",
+   "name": "Save is disabled in the served HTML until the page script has loaded",
    "status": "PASS",
    "detail": ""
   },
@@ -854,7 +868,7 @@
    "area": "form contact",
    "name": "valid submit reaches the live Edge Function",
    "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "detail": "NOT TESTED live this run: network's hourly quota already used (by the rate-limit test); 429 shown as \"Too many attempts from your connection. Please wait an hour and try again.\""
   },
   {
    "vp": 1440,
@@ -896,7 +910,7 @@
    "area": "form contact",
    "name": "server answer network error shows the right message (mocked)",
    "status": "PASS",
-   "detail": "\"Could not reach the server. Check your connection and try again.\""
+   "detail": "\"Could not send right now. Please try again later.\""
   },
   {
    "vp": 1440,
@@ -924,14 +938,14 @@
    "area": "form subscribe",
    "name": "valid submit reaches the live Edge Function",
    "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "detail": "NOT TESTED live this run: network's hourly quota already used (by the rate-limit test); 429 shown as \"Too many attempts from your connection. Please wait an hour and try again.\""
   },
   {
    "vp": 1440,
    "area": "form subscribe",
    "name": "server answer 200 shows the right message (mocked)",
    "status": "PASS",
-   "detail": "\"Thanks. Check your inbox for an email asking you to confirm. You are only added once you click the link in it.\""
+   "detail": "\"Thanks, you're on the list. We'll email you to confirm your address once the newsletter starts.\""
   },
   {
    "vp": 1440,
@@ -966,7 +980,7 @@
    "area": "form subscribe",
    "name": "server answer network error shows the right message (mocked)",
    "status": "PASS",
-   "detail": "\"Could not reach the server. Check your connection and try again.\""
+   "detail": "\"Could not send right now. Please try again later.\""
   },
   {
    "vp": 1440,
@@ -993,8 +1007,8 @@
    "vp": 1440,
    "area": "token /subscribe/confirm",
    "name": "bad token against the live function",
-   "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
   },
   {
    "vp": 1440,
@@ -1028,8 +1042,8 @@
    "vp": 1440,
    "area": "token /unsubscribe",
    "name": "bad token against the live function",
-   "status": "NOT TESTED",
-   "detail": "NOT TESTED live: secrets not set (browser: net::ERR_FAILED; direct with Origin http://localhost:4321: 403 origin). Shown: \"Could not reach the server. Check your connection and try again.\""
+   "status": "PASS",
+   "detail": "\"This link is not valid any more. It may have been used already or copied only in part.\""
   },
   {
    "vp": 1440,
@@ -1106,7 +1120,7 @@
    "area": "admin",
    "name": "dashboard: stats and clicks chart render",
    "status": "PASS",
-   "detail": "2 chart rows; messages 0; subscribers 0"
+   "detail": "3 chart rows; messages 1; subscribers 1"
   },
   {
    "vp": 1440,
@@ -1161,7 +1175,7 @@
    "vp": 1440,
    "area": "admin",
    "name": "messages: list loads; mark handled",
-   "status": "NOT TESTED",
+   "status": "PASS",
    "detail": ""
   },
   {
@@ -1169,7 +1183,7 @@
    "area": "admin",
    "name": "subscribers: list and CSV export download",
    "status": "PASS",
-   "detail": "uko-subscribers-2026-12-29.csv, 0 rows; 0 total, 0 confirmed"
+   "detail": "uko-subscribers-2026-12-30.csv, 1 rows; 1 total, 0 confirmed"
   },
   {
    "vp": 1440,
@@ -1189,8 +1203,8 @@
    "vp": 1440,
    "area": "admin",
    "name": "deleting a product leaves its uploaded image in storage (orphan check)",
-   "status": "FAIL",
-   "detail": "1 orphaned upload(s) after product delete (removed by the test)"
+   "status": "PASS",
+   "detail": ""
   },
   {
    "vp": 1440,
@@ -1209,7 +1223,7 @@
   {
    "vp": 1440,
    "area": "author A",
-   "name": "dashboard hides admin stats and admin-only nav; clicks refused",
+   "name": "dashboard hides admin stats and admin-only nav; no click_stats call",
    "status": "PASS",
    "detail": ""
   },
@@ -1231,6 +1245,20 @@
    "vp": 1440,
    "area": "author A",
    "name": "author A creates, publishes and deletes own e2e post; top pick field hidden",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "upload, replace and delete images as author A; no orphans left; HTML renamed .png refused",
+   "status": "PASS",
+   "detail": ""
+  },
+  {
+   "vp": 1440,
+   "area": "author A",
+   "name": "Save is disabled in the served HTML until the page script has loaded",
    "status": "PASS",
    "detail": ""
   },
@@ -1480,18 +1508,14 @@
    "consoleErrors": [
     "Failed to load resource: the server responded with a status of 400 (Bad Request)",
     "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
-    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
-    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
     "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
    ],
    "csp": [],
    "failed": [
-    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/pcqnk/1x00000000000000000000AA/ligh net::ERR_ABORTED"
+    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/jzdw4/1x00000000000000000000AA/ligh net::ERR_ABORTED"
    ],
    "bad": [
     "400 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/token?grant_type=password",
-    "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify",
-    "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify",
     "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify",
     "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/1bbb63b2-25f6-4350-a2ad-2ddd91cde125/verify"
    ],
@@ -1501,14 +1525,10 @@
   {
    "vp": 375,
    "path": "/admin (author A)",
-   "consoleErrors": [
-    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
-   ],
+   "consoleErrors": [],
    "csp": [],
    "failed": [],
-   "bad": [
-    "403 https://rpvxedvvqsmebphyjcsr.supabase.co/rest/v1/rpc/click_stats"
-   ],
+   "bad": [],
    "hscroll": 0,
    "axe": []
   },
@@ -1754,7 +1774,7 @@
    ],
    "csp": [],
    "failed": [
-    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/0h46a/1x00000000000000000000AA/ligh net::ERR_ABORTED"
+    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/1ijfr/1x00000000000000000000AA/ligh net::ERR_ABORTED"
    ],
    "bad": [
     "400 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/token?grant_type=password"
@@ -1766,12 +1786,12 @@
    "vp": 1440,
    "path": "/admin (author A)",
    "consoleErrors": [
-    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
    ],
    "csp": [],
    "failed": [],
    "bad": [
-    "403 https://rpvxedvvqsmebphyjcsr.supabase.co/rest/v1/rpc/click_stats"
+    "422 https://rpvxedvvqsmebphyjcsr.supabase.co/auth/v1/factors/06e704de-e20b-49f0-855c-38a32fc1b91a/verify"
    ],
    "hscroll": 0,
    "axe": []

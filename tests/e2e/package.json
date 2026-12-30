@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "bash run-all.sh",
-    "security": "NODE_USE_ENV_PROXY=1 node --no-warnings --test --test-concurrency=1 security/",
+    "security": "NODE_USE_ENV_PROXY=1 node --no-warnings --experimental-strip-types --test --test-concurrency=1 security/*.test.mjs",
     "browser": "NODE_USE_ENV_PROXY=1 node --no-warnings browser/run.mjs"
   },
   "dependencies": {

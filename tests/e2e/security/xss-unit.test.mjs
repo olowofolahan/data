@@ -54,10 +54,9 @@ test('CSV export neutralises formula injection and quotes every cell', () => {
   assert.match(csv, /^"email"\r\n"'=cmd\|"" \/C calc""!A0@x\.example"\r\n$/);
 });
 
-test('CSV: leading whitespace or full-width = before a formula', () => {
-  // Excel ignores leading spaces only in some locales; LibreOffice trims on import with some options. Recorded, not fatal.
-  const out = csvCell(' =1+1');
-  assert.ok(out.startsWith('" ='), 'not prefixed (informational)');
+test('CSV: leading whitespace or control characters before a formula are also neutralised', () => {
+  for (const v of [' =1+1', '  +1', '\u0001=1', '\n@SUM(A1)', '\t-1']) assert.match(csvCell(v), /^"'/, JSON.stringify(v));
+  assert.equal(csvCell('plain@example.com'), '"plain@example.com"');
 });
 
 test('JSON-LD escaping (PostPage.astro ld()) cannot close the script tag', () => {
