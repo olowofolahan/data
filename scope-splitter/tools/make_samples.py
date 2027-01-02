@@ -1,0 +1,147 @@
+"""Generate FAKE drawing PDFs for the sample button and for testing.
+
+Run:  python3 tools/make_samples.py
+Writes test files to tools/testfiles/ and the sample set to samples.js.
+All project names and content are invented.
+"""
+import base64, io, os
+from reportlab.lib.pagesizes import landscape, letter
+from reportlab.pdfgen import canvas
+from pypdf import PdfReader, PdfWriter
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "testfiles")
+os.makedirs(OUT, exist_ok=True)
+
+SHEETS = [
+    ("A-101", "FIRST FLOOR PLAN", [
+        "2x2 ACT ceiling at corridors and exam rooms",
+        "Hollow metal door frame, typical at all interior doors",
+        "Paint all gypsum board walls, eggshell finish",
+        '5/8" Type X gypsum board, both sides, full height to deck',
+        "Aluminum storefront system at main entry",
+        "Verify all dimensions in field before starting work",
+        "Owner to furnish and hang artwork",
+    ]),
+    ("S-201", "FOUNDATION PLAN", [
+        "#5 rebar @ 12 in. o.c. each way",
+        "4000 psi cast-in-place concrete spread footings",
+        "W12x26 steel beam at grid line B",
+        "Verify all dimensions in field before starting work",
+    ]),
+    ("M-301", "HVAC PLAN", [
+        "Rooftop unit RTU-1, 10 ton, on roof curb",
+        "Galvanized supply ductwork 24x12 above ceiling",
+        "Exhaust fan EF-1 at toilet rooms",
+    ]),
+    ("P-401", "PLUMBING PLAN", [
+        "Water heater WH-1, 50 gallon, gas fired",
+        '4" PVC sanitary waste line below slab',
+        "Water closet WC-1, floor mounted",
+    ]),
+    ("E-501", "POWER PLAN", [
+        "200A panelboard LP-1, surface mounted",
+        '3/4" EMT conduit to RTU-1',
+        'Duplex receptacle at 18" AFF, typical',
+        "Coordinate final locations with owner",
+        "Verify all dimensions in field before starting work",
+    ]),
+]
+
+
+def draw_sheet(c, number, title, notes, project="SAMPLE CLINIC (FICTIONAL)"):
+    w, h = landscape(letter)
+    c.setFont("Helvetica-Bold", 14)
+    c.drawString(40, h - 50, "GENERAL NOTES")
+    c.setFont("Helvetica", 11)
+    y = h - 80
+    for i, n in enumerate(notes, 1):
+        c.drawString(40, y, f"{i}. {n}")
+        y -= 20
+    # title block, bottom right
+    c.rect(w - 230, 20, 210, 110)
+    c.setFont("Helvetica", 8)
+    c.drawString(w - 220, 115, f"PROJECT: {project}")
+    c.drawString(w - 220, 100, f"SHEET TITLE: {title}")
+    c.drawString(w - 220, 85, 'SCALE: 1/8" = 1\'-0"')
+    c.drawString(w - 220, 70, "DATE: 01/02/2027")
+    c.drawString(w - 220, 55, "SHEET NO.")
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(w - 220, 32, number)
+    c.showPage()
+
+
+def pdf_bytes(sheets, **kw):
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=landscape(letter))
+    for s in sheets:
+        draw_sheet(c, *s, **kw)
+    c.save()
+    return buf.getvalue()
+
+
+def write(name, data):
+    with open(os.path.join(OUT, name), "wb") as f:
+        f.write(data)
+
+
+sample = pdf_bytes(SHEETS)
+write("sample-set.pdf", sample)
+# split into two files for the multi-file check
+write("part1-arch-struct.pdf", pdf_bytes(SHEETS[:2]))
+write("part2-mep.pdf", pdf_bytes(SHEETS[2:]))
+
+# 60-page set
+big = []
+for i in range(12):
+    for num, title, notes in SHEETS:
+        big.append((num[0] + "-" + str(int(num[2:]) + i), title, notes))
+write("big-60-pages.pdf", pdf_bytes(big))
+
+# no recognisable scope
+write("no-match.pdf", pdf_bytes([("G-001", "COVER SHEET", [
+    "The quick brown fox jumps over the lazy dog",
+    "Lorem ipsum dolor sit amet",
+])]))
+
+# script-looking text
+write("script-text.pdf", pdf_bytes([("A-102", "TEST", [
+    "<script>alert(1)</script> paint wall",
+    '<img src=x onerror="alert(2)"> door hardware',
+])]))
+
+# scanned: image only, no text layer
+img = Image.new("RGB", (1100, 850), "white")
+d = ImageDraw.Draw(img)
+d.text((50, 50), "2x2 ACT ceiling  -  rooftop unit RTU-1  -  200A panelboard", fill="black")
+buf = io.BytesIO()
+c = canvas.Canvas(buf, pagesize=landscape(letter))
+ib = io.BytesIO(); img.save(ib, "PNG"); ib.seek(0)
+from reportlab.lib.utils import ImageReader
+c.drawImage(ImageReader(ib), 0, 0, *landscape(letter))
+c.showPage(); c.save()
+write("scanned.pdf", buf.getvalue())
+
+# password protected
+wr = PdfWriter()
+for p in PdfReader(io.BytesIO(sample)).pages:
+    wr.add_page(p)
+wr.encrypt("secret")
+pb = io.BytesIO(); wr.write(pb)
+write("password.pdf", pb.getvalue())
+
+# corrupt / truncated
+write("corrupt.pdf", sample[: len(sample) // 3])
+
+# not PDFs
+ib = io.BytesIO(); Image.new("RGB", (40, 40), "red").save(ib, "JPEG")
+write("photo.jpg", ib.getvalue())
+write("renamed-text.pdf", b"This is just a text file pretending to be a PDF.\n")
+
+# sample set embedded for the "Try sample drawings" button (works from file://)
+with open(os.path.join(HERE, "..", "samples.js"), "w") as f:
+    f.write("// Fake drawing set, generated by tools/make_samples.py\n")
+    f.write('window.SAMPLE_PDF_NAME = "sample-clinic-FAKE.pdf";\n')
+    f.write('window.SAMPLE_PDF_B64 = "' + base64.b64encode(sample).decode() + '";\n')
+print("done:", sorted(os.listdir(OUT)))
