@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope Splitter – drawings to trade scopes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Scope Splitter</h1>
+  <p class="sub">Pull scope items out of PDF drawings and sort them by CSI MasterFormat division. Files are read on this device only and are never uploaded.</p>
+</header>
+
+<main>
+  <section class="controls">
+    <label class="btn primary" for="file">Choose PDF drawings
+      <input id="file" type="file" accept="application/pdf,.pdf" multiple>
+    </label>
+    <button id="sample" class="btn" type="button">Try sample drawings</button>
+    <button id="csv" class="btn" type="button" disabled>Download CSV</button>
+  </section>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="messages" aria-live="polite"></div>
+
+  <section id="empty" class="empty">
+    <h2>How it works</h2>
+    <ol>
+      <li>Choose one or more PDF drawing sets exported from CAD (text must be selectable; scans won't work).</li>
+      <li>Each line of notes, schedules and callouts is matched against trade keywords, or else the sheet discipline (E-, M-, P-…).</li>
+      <li>Review the items by division, search, then download a CSV for your estimate.</li>
+    </ol>
+    <p>No drawings handy? Press <strong>Try sample drawings</strong> to load a fake 5-sheet set.</p>
+  </section>
+
+  <section id="results" hidden>
+    <div class="summary" id="summary"></div>
+    <input id="filter" type="search" placeholder="Search scope items, e.g. door" aria-label="Search scope items">
+    <div id="groups"></div>
+  </section>
+</main>
+
+<footer>Keyword rules live in <code>rules.js</code>. Always check results against the drawings.</footer>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf.worker.min.js"></script>
+<script src="rules.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
